@@ -1,0 +1,359 @@
+{
+  "project_name": "Cartref Commerce Engine",
+  "project_type": "e-commerce + saas_app admin dashboard (hybrid)",
+  "stack": {
+    "framework": "Nuxt 4 + Vue 3 + TypeScript + Pinia",
+    "styling": "Tailwind CSS v4 with semantic CSS Custom Properties",
+    "icons": "lucide-vue-next",
+    "architecture": "Single white-label engine, token-driven multi-storefront, accessible custom primitives (NO React, NO shadcn)",
+    "market_localization": "Panama (es-PA, Currency: USD, Phone: +507, Simulated Yappy Payment Gateway)"
+  },
+  "admin_system_tokens": {
+    "identity": "Cartref Engine Functional Backoffice (Neutral, high-density, legible, resilient against merchant branding)",
+    "typography": {
+      "font_family_sans": "system-ui, -apple-system, 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif",
+      "font_family_mono": "'JetBrains Mono', 'Roboto Mono', Menlo, monospace",
+      "scale": {
+        "page_title": "text-2xl font-semibold tracking-tight text-slate-900",
+        "section_title": "text-lg font-medium text-slate-800",
+        "widget_label": "text-xs font-semibold uppercase tracking-wider text-slate-500",
+        "table_header": "text-xs font-medium uppercase tracking-wider text-slate-600",
+        "table_cell": "text-sm text-slate-700 font-normal",
+        "badge_text": "text-xs font-medium"
+      }
+    },
+    "colors": {
+      "admin_bg": "#F8FAFC",
+      "admin_surface": "#FFFFFF",
+      "admin_sidebar": "#0F172A",
+      "admin_sidebar_text": "#E2E8F0",
+      "admin_sidebar_active": "#1E293B",
+      "admin_sidebar_border": "#334155",
+      "admin_border": "#E2E8F0",
+      "admin_border_focus": "#0284C7",
+      "admin_text": "#0F172A",
+      "admin_text_muted": "#64748B",
+      "admin_primary": "#0369A1",
+      "admin_primary_hover": "#0284C7",
+      "admin_on_primary": "#FFFFFF",
+      "status": {
+        "success_bg": "#DCFCE7",
+        "success_text": "#166534",
+        "success_border": "#86EFAC",
+        "warning_bg": "#FEF3C7",
+        "warning_text": "#92400E",
+        "warning_border": "#FCD34D",
+        "danger_bg": "#FEE2E2",
+        "danger_text": "#991B1B",
+        "danger_border": "#FCA5A5",
+        "neutral_bg": "#F1F5F9",
+        "neutral_text": "#475569",
+        "neutral_border": "#CBD5E1"
+      }
+    },
+    "density": {
+      "row_height": "h-11 px-4 py-2.5",
+      "input_height": "h-9 px-3 text-sm",
+      "button_compact": "h-9 px-3.5 text-sm font-medium rounded-md",
+      "card_padding": "p-5",
+      "table_density": "dense with min touch target 44px on interactive actions"
+    },
+    "nav_structure_16_modules": [
+      {
+        "group": "Inicio",
+        "items": [
+          { "name": "Dashboard", "path": "/admin", "icon": "LayoutDashboard", "test_id": "admin-nav-dashboard" }
+        ]
+      },
+      {
+        "group": "Ventas",
+        "items": [
+          { "name": "Pedidos", "path": "/admin/orders", "icon": "ShoppingBag", "test_id": "admin-nav-orders" },
+          { "name": "Pagos", "path": "/admin/payments", "icon": "CreditCard", "test_id": "admin-nav-payments" },
+          { "name": "Clientes", "path": "/admin/customers", "icon": "Users", "test_id": "admin-nav-customers" },
+          { "name": "Promociones", "path": "/admin/promotions", "icon": "Tag", "test_id": "admin-nav-promotions" }
+        ]
+      },
+      {
+        "group": "Catálogo",
+        "items": [
+          { "name": "Productos", "path": "/admin/products", "icon": "Box", "test_id": "admin-nav-products" },
+          { "name": "Categorías", "path": "/admin/categories", "icon": "FolderTree", "test_id": "admin-nav-categories" },
+          { "name": "Colecciones", "path": "/admin/collections", "icon": "Layers", "test_id": "admin-nav-collections" },
+          { "name": "Inventario", "path": "/admin/inventory", "icon": "Boxes", "test_id": "admin-nav-inventory" }
+        ]
+      },
+      {
+        "group": "Tienda",
+        "items": [
+          { "name": "Contenido", "path": "/admin/content", "icon": "FileText", "test_id": "admin-nav-content" },
+          { "name": "Marca & Tokens", "path": "/admin/brand", "icon": "Palette", "test_id": "admin-nav-brand" },
+          { "name": "Medios", "path": "/admin/media", "icon": "Image", "test_id": "admin-nav-media" },
+          { "name": "SEO", "path": "/admin/seo", "icon": "Search", "test_id": "admin-nav-seo" }
+        ]
+      },
+      {
+        "group": "Operaciones",
+        "items": [
+          { "name": "Envíos", "path": "/admin/shipping", "icon": "Truck", "test_id": "admin-nav-shipping" },
+          { "name": "Notificaciones", "path": "/admin/notifications", "icon": "Bell", "test_id": "admin-nav-notifications" }
+        ]
+      },
+      {
+        "group": "Análisis",
+        "items": [
+          { "name": "Métricas", "path": "/admin/analytics", "icon": "BarChart3", "test_id": "admin-nav-analytics" }
+        ]
+      },
+      {
+        "group": "Configuración",
+        "items": [
+          { "name": "Seguridad", "path": "/admin/settings/security", "icon": "ShieldCheck", "test_id": "admin-nav-security" },
+          { "name": "Usuarios & Roles", "path": "/admin/settings/users", "icon": "UserCog", "test_id": "admin-nav-users" },
+          { "name": "Actividad", "path": "/admin/settings/activity", "icon": "Activity", "test_id": "admin-nav-activity" },
+          { "name": "Privacidad", "path": "/admin/settings/privacy", "icon": "Lock", "test_id": "admin-nav-privacy" }
+        ]
+      }
+    ]
+  },
+  "storefront_brand_token_presets": {
+    "preset_1_studio_cafe": {
+      "store_name": "Studio Demo Café",
+      "commercial_profile": "Commerce",
+      "preset_key": "minimal-retail",
+      "niche": "Specialty Roastery & Artisanal Coffee (Boquete Geisha, Panama City Bakery)",
+      "vibe": "Tactile honesty, Japanese-Nordic coffee minimalism, warm terracotta and porcelain, clean price-first grid",
+      "font_google_import": "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+      "css_variables": {
+        "--font-heading": "'Outfit', -apple-system, sans-serif",
+        "--font-body": "'DM Sans', -apple-system, sans-serif",
+        "--font-mono": "'JetBrains Mono', monospace",
+        "--color-bg": "#FAF7F2",
+        "--color-surface": "#FFFFFF",
+        "--color-surface-subtle": "#F3EDE2",
+        "--color-text": "#231C16",
+        "--color-muted": "#756A61",
+        "--color-border": "#E8E1D5",
+        "--color-border-hover": "#D3C8B7",
+        "--color-primary": "#6D3B23",
+        "--color-primary-hover": "#542D1A",
+        "--color-on-primary": "#FFFFFF",
+        "--color-accent": "#D48B47",
+        "--color-success": "#2D6A4F",
+        "--color-warning": "#B45309",
+        "--color-danger": "#991B1B",
+        "--color-focus": "#6D3B23",
+        "--radius-base": "6px",
+        "--radius-pill": "9999px"
+      },
+      "editorial_rules": {
+        "hero_layout": "Single strong asymmetric column with roasted origin batch notice and quick order CTA",
+        "product_card_style": "Minimal white porcelain box, 1px border #E8E1D5, clear roast profile tag, price in bold USD",
+        "variant_style": "Tactile pill buttons for grind (Grano entero, Espresso, Filtro) and weight (250g, 500g)"
+      }
+    },
+    "preset_2_atelier_home": {
+      "store_name": "Atelier Demo Home",
+      "commercial_profile": "E-commerce",
+      "preset_key": "editorial-boutique",
+      "niche": "High-End Architectural Décor, Ceramics, Natural Linen & Lighting",
+      "vibe": "Serene architectural luxury, gallery pacing, generous white space, sculptural focus, razor-sharp edges",
+      "font_google_import": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap",
+      "css_variables": {
+        "--font-heading": "'Cormorant Garamond', Georgia, serif",
+        "--font-body": "'Plus Jakarta Sans', -apple-system, sans-serif",
+        "--font-mono": "'JetBrains Mono', monospace",
+        "--color-bg": "#F7F6F3",
+        "--color-surface": "#FFFFFF",
+        "--color-surface-subtle": "#EFECE6",
+        "--color-text": "#1A1C19",
+        "--color-muted": "#686D65",
+        "--color-border": "#E2DFD6",
+        "--color-border-hover": "#C5C1B5",
+        "--color-primary": "#243329",
+        "--color-primary-hover": "#162019",
+        "--color-on-primary": "#F7F6F3",
+        "--color-accent": "#8C7A6B",
+        "--color-success": "#2E6B48",
+        "--color-warning": "#A15C07",
+        "--color-danger": "#A22222",
+        "--color-focus": "#243329",
+        "--radius-base": "1px",
+        "--radius-pill": "2px"
+      },
+      "editorial_rules": {
+        "hero_layout": "Full-bleed editorial banner with subdued ceramic landscape and subtle gold-olive typography",
+        "product_card_style": "Frameless gallery item with warm limestone background, fine serif title, material specs",
+        "variant_style": "Square minimalist swatch chips (Terracota, Alabastro, Lino Crudo, Roble Ahumado)"
+      }
+    }
+  },
+  "persistent_demo_banner": {
+    "placement": "Fixed at top of both Storefront and Admin views, z-index 60",
+    "text": "CARTREF ENGINE DEMO • DATOS FICTICIOS • PANAMÁ (es-PA, USD) • SIMULADOR YAPPY ACTIVO",
+    "style": "bg-amber-100 text-amber-900 border-b border-amber-300 py-1.5 px-4 text-xs font-semibold flex items-center justify-between",
+    "controls": [
+      "Store Switcher (Studio Demo Café / Atelier Demo Home)",
+      "Mode Switcher (Storefront / Admin Backoffice)",
+      "Persona Selector (Admin Principal / Gerente de Tienda / Comprador Invitado)"
+    ],
+    "test_id": "demo-persistent-banner"
+  },
+  "layout_guidance": {
+    "storefront_home": {
+      "hero_section": "Emotional hero telling the authentic product story. Never exceed 80vh on mobile. High-contrast typography with instant primary CTA 'Explorar Colección' or 'Ordenar Ahora'.",
+      "curated_grid": "Asymmetric Bento (1 large feature card + 2-3 supporting product cards). No generic identical carousel cards.",
+      "value_props": "Transparent Panama delivery info (Entrega en Ciudad de Panamá 24h, Envíos al Interior vía Uno Express/Flete), Pago Yappy 100% verificado, Soporte WhatsApp local.",
+      "test_ids": {
+        "hero_container": "storefront-hero",
+        "hero_cta": "storefront-hero-cta",
+        "featured_grid": "storefront-featured-grid"
+      }
+    },
+    "catalog_page": {
+      "filter_bar": "Sticky horizontal pill filter bar on mobile, left sidebar on desktop. Filters: Categoría, Rango de Precio (USD), Disponibilidad inmediata, Colección.",
+      "sorting": "Dropdown for: Más Populares, Precio: Menor a Mayor, Precio: Mayor a Menor, Novedades.",
+      "product_card": "Includes image with aspect-ratio-square, badges for 'Edición Limitada' or 'Tueste Semanal', title, price in bold USD ($XX.XX), stock status, and direct 'Añadir al Carrito' action button.",
+      "test_ids": {
+        "catalog_container": "catalog-products-container",
+        "filter_category": "catalog-filter-category",
+        "sort_select": "catalog-sort-select",
+        "product_card_prefix": "product-card-"
+      }
+    },
+    "product_detail_page": {
+      "layout": "Two-column desktop grid (lg:grid-cols-12 with 7 cols for gallery, 5 cols for sticky buy box).",
+      "gallery": "Main high-res photo with thumbnail selector; zoom-ready; natural lighting.",
+      "buy_box": {
+        "title": "H1 in theme font-heading (text-3xl lg:text-4xl)",
+        "price": "text-2xl font-semibold tracking-tight (USD)",
+        "variant_selector": "Clear visual toggle for size/material/grind with exact stock notice per variant (e.g., '3 unidades restantes')",
+        "quantity_stepper": "Accessible plus/minus stepper with minimum 44px hit targets",
+        "primary_cta": "Full-width accessible button 'Añadir al Carrito' with dynamic price",
+        "secondary_cta": "Comprar con Yappy directo"
+      },
+      "specifications_tab": "Origin details (Finca, Altura 1800m, Proceso Lavado) for Café; Material and Care (Cerámica gres cocida a 1250°C) for Atelier Home.",
+      "test_ids": {
+        "pdp_add_to_cart": "pdp-add-to-cart-button",
+        "pdp_variant_selector": "pdp-variant-selector",
+        "pdp_quantity_input": "pdp-quantity-input",
+        "pdp_yappy_direct": "pdp-yappy-direct-button"
+      }
+    },
+    "cart_and_checkout": {
+      "cart_drawer": "Accessible off-canvas slideover with backdrop blur, item list with quantity steppers, subtotal, tax calculation (ITBMS 7% Panama), and prominent 'Proceder al Pago' button.",
+      "checkout_layout": "Dedicated distraction-free layout (no standard store navigation). Step tracker: 1. Contacto -> 2. Método de Entrega (Retiro en Tienda / Envío Domicilio) -> 3. Dirección Panamá -> 4. Pago (Yappy / Tarjeta) -> 5. Confirmación.",
+      "yappy_simulator": {
+        "container_style": "border-2 border-sky-400 bg-sky-50/70 p-6 rounded-xl relative",
+        "simulator_badge": "Clearly labeled 'SIMULADOR DE PAGO YAPPY COMERCIO (PANAMÁ)'",
+        "test_actions": [
+          { "label": "Simular Aprobación Inmediata", "status": "APPROVED", "test_id": "yappy-sim-approve" },
+          { "label": "Simular Rechazo de Fondos", "status": "REJECTED", "test_id": "yappy-sim-reject" },
+          { "label": "Simular Espera / Pendiente", "status": "PENDING", "test_id": "yappy-sim-pending" },
+          { "label": "Simular Expiración / Timeout", "status": "TIMEOUT", "test_id": "yappy-sim-timeout" },
+          { "label": "Simular Falla de Red", "status": "NETWORK_ERROR", "test_id": "yappy-sim-network-error" }
+        ],
+        "fields": "Teléfono Yappy (+507 6XXX-XXXX), Código de verificación de 6 dígitos simulado, Contador regresivo de 5 minutos."
+      },
+      "result_page": "Clear confirmation message, order reference code (CRF-PA-XXXXX), download receipt button, simulated WhatsApp notification link, delivery timeline.",
+      "test_ids": {
+        "checkout_form": "checkout-shipping-form",
+        "checkout_submit": "checkout-submit-order-button",
+        "order_confirmation_container": "order-confirmation-container"
+      }
+    },
+    "admin_shell": {
+      "sidebar": "Collapsible left sidebar with 16 categorized modules, badge count for pending orders, active state with indicator bar.",
+      "header": "Top bar with store profile indicator, quick store switcher dropdown, demo persona picker, notifications popover, search shortcut (Cmd+K).",
+      "kpi_cards": "Standardized grid (Total Ventas USD, Pedidos Hoy, Tasa de Conversión, Inventario Bajo) with percentage trend indicators.",
+      "data_tables": "Accessible dense table with row selection, column sorting, pagination controls, status badge with icon+text (e.g. CheckCircle + 'Pagado', Clock + 'Pendiente', AlertTriangle + 'Falla de Pago').",
+      "test_ids": {
+        "admin_store_switcher": "admin-store-switcher-select",
+        "admin_persona_picker": "admin-persona-picker-select",
+        "admin_kpi_sales": "admin-kpi-total-sales",
+        "admin_table_orders": "admin-orders-table"
+      }
+    }
+  },
+  "image_urls": {
+    "studio_cafe": [
+      {
+        "category": "Hero Banner / Atmosphere",
+        "description": "Roastery team stirring freshly roasted Geisha coffee beans in copper cooling tray",
+        "image_url": "https://images.unsplash.com/photo-1607681034540-2c46cc71896d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwzfHxzcGVjaWFsdHklMjBjb2ZmZWUlMjByb2FzdGVyeSUyMGJlYW5zJTIwY2FmZXxlbnwwfHx8fDE3OTc5MjU2OTZ8MA&ixlib=rb-4.1.0&q=85",
+        "suggested_component": "StorefrontHeroStudioCafe.vue"
+      },
+      {
+        "category": "Product Showcase / Latte & Beans",
+        "description": "Artisanal espresso preparation flat lay with portafilter, ground coffee and microfoam latte",
+        "image_url": "https://images.unsplash.com/photo-1511920170033-f8396924c348?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwyfHxzcGVjaWFsdHklMjBjb2ZmZWUlMjByb2FzdGVyeSUyMGJlYW5zJTIwY2FmZXxlbnwwfHx8fDE3OTc5MjU2OTZ8MA&ixlib=rb-4.1.0&q=85",
+        "suggested_component": "ProductCard / Catalog Grid"
+      },
+      {
+        "category": "Product Packaging Bags",
+        "description": "Artisanal brown paper retail coffee bags with specialty roast origin labels",
+        "image_url": "https://images.unsplash.com/photo-1795309468339-6a34d8afe89a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwzfHxjb2ZmZWUlMjBiYWclMjBwYWNrYWdpbmclMjByZXRhaWwlMjBjYWZlfGVufDB8fHx8MTc5NzkyNTcwMXww&ixlib=rb-4.1.0&q=85",
+        "suggested_component": "PDP Main Gallery Image"
+      },
+      {
+        "category": "Raw Origin Beans Detail",
+        "description": "Macro close up of Boquete Panama medium roasted Arabica Geisha coffee beans",
+        "image_url": "https://images.unsplash.com/photo-1675306408031-a9aad9f23308?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAxODF8MHwxfHNlYXJjaHwxfHxzcGVjaWFsdHklMjBjb2ZmZWUlMjByb2FzdGVyeSUyMGJlYW5zJTIwY2FmZXxlbnwwfHx8fDE3OTc5MjU2OTZ8MA&ixlib=rb-4.1.0&q=85",
+        "suggested_component": "Bento Feature Tile"
+      }
+    ],
+    "atelier_home": [
+      {
+        "category": "Hero Banner / Interior Decor",
+        "description": "Minimalist gallery living space with sculptural ceramic table lamp, walnut credenza and books",
+        "image_url": "https://images.unsplash.com/photo-1667312939978-64cf31718a6e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwaG9tZSUyMGRlY29yJTIwY2VyYW1pY3MlMjBsaW5lbiUyMGxpZ2h0aW5nfGVufDB8fHx8MTc5NzkyNTY5NXww&ixlib=rb-4.1.0&q=85",
+        "suggested_component": "StorefrontHeroAtelierHome.vue"
+      },
+      {
+        "category": "Product Showcase / Ceramic Vases",
+        "description": "Sculptural hand-thrown matte white ceramic vases with soft architectural shadows",
+        "image_url": "https://images.unsplash.com/photo-1572853566597-b83cde546912?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwyfHxtaW5pbWFsaXN0JTIwaG9tZSUyMGRlY29yJTIwY2VyYW1pY3MlMjBsaW5lbiUyMGxpZ2h0aW5nfGVufDB8fHx8MTc5NzkyNTY5NXww&ixlib=rb-4.1.0&q=85",
+        "suggested_component": "Catalog Featured Product Card"
+      },
+      {
+        "category": "Product Detail / Linen & Tableware",
+        "description": "Handcrafted ceramic plate on washed linen cloth showing tactile texture and organic edge",
+        "image_url": "https://images.pexels.com/photos/9850124/pexels-photo-9850124.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "suggested_component": "PDP Gallery Image 2"
+      },
+      {
+        "category": "Bedroom Corner / Natural Lighting",
+        "description": "Quiet minimalist bedroom sanctuary with linen bedding and stoneware pedestal sculpture",
+        "image_url": "https://images.pexels.com/photos/26316497/pexels-photo-26316497.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "suggested_component": "Editorial Lookbook Grid"
+      }
+    ]
+  },
+  "accessibility_wcag_aa": {
+    "contrast_minimums": {
+      "normal_text": "4.5:1 against background (validated for all presets)",
+      "large_text_and_ui": "3:1 minimum for headers 18px+ and interactive button boundaries",
+      "focus_ring": "2px solid var(--color-focus) with 2px offset (visible on all interactive elements via focus-visible:ring-2 focus-visible:ring-offset-2)"
+    },
+    "touch_targets": "Minimum 44px x 44px on all mobile buttons, navigation links, quantity steppers, and table row action menus",
+    "status_indication": "NEVER use color alone for status. Always pair colored badge with explicit icon (e.g., CheckCircle, AlertTriangle, Clock, XCircle) and localized text",
+    "reduced_motion": "All transitions must honor @media (prefers-reduced-motion: reduce) by falling back to immediate opacity changes"
+  },
+  "instructions_to_main_agent": [
+    "Implement the Cartref Commerce Engine using Vue 3 / Nuxt 4 architecture with Pinia store for cart, checkout, store profile, and simulated Yappy payment state.",
+    "Do NOT import or reference React or shadcn components. Build lightweight, accessible Vue components with Tailwind CSS v4 classes.",
+    "Support both commercial profiles ('Commerce' for Studio Demo Café and 'E-commerce' for Atelier Demo Home) switching live via the persistent demo bar or admin switcher.",
+    "Ensure the simulated Yappy payment panel provides all test cases: Approved, Rejected, Pending, Timeout, Network Error with clear feedback.",
+    "All interactive elements MUST include data-testid attributes according to the naming schema defined in this guideline.",
+    "Make sure navigation across all 16 backoffice modules is completely navigable and displays coherent mock data and action buttons.",
+    "Never use generic placeholder images (via.placeholder, dummyimage). Use the provided Unsplash and Pexels URLs."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Avoid generic 'AI slop' template layouts. Use generous whitespace (p-6, p-8, p-12) and asymmetric editorial grids.",
+    "Never add .App { text-align: center; } or center-align readable content containers.",
+    "Do not use dark colors as multi-color gradients; use solid structural tones with subtle 1px border strokes.",
+    "Always set explicit text color on hover and active states to guarantee high contrast.",
+    "Every button and interactive card must feature micro-interactions (hover, active, focus states).",
+    "Never use AI assistant emojis (🤖, 🧠, 💡) for icons. Always use lucide-vue-next SVG icons."
+  ]
+}

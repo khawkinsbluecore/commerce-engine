@@ -1,0 +1,21 @@
+/* System fallback tokens; brand tokens are injected per store at runtime */
+:root {
+  --b-bg: #ffffff;
+  --b-surface: #ffffff;
+  --b-surface-subtle: #f1f5f9;
+  --b-text: #0f172a;
+  --b-muted: #475569;
+  --b-border: #e2e8f0;
+  --b-primary: #0369a1;
+  --b-primary-hover: #075985;
+  --b-on-primary: #ffffff;
+  --b-accent: #0284c7;
+  --b-success: #166534;
+  --b-warning: #92400e;
+  --b-danger: #991b1b;
+  --b-focus: #0284c7;
+  --b-radius: 6px;
+  --b-radius-pill: 9999px;
+  --b-font-heading: system-ui, sans-serif;
+  --b-font-body: system-ui, sans-serif;
+}

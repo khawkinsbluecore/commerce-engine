@@ -1,0 +1,75 @@
+import type { WatchSource } from 'vue'
+import { hasCapability, PROFILE_PRESETS, type Capability } from '~/core/config/capabilities'
+import { DEMO_STORE_IDS, type DemoStoreId } from '~/core/config/store-config'
+import { googleFontsHref, resolveCssVariables } from '~/features/branding/domain/brand'
+import { can, type Permission } from '~/features/security/domain/security'
+import { useSessionStore } from '~/stores/session'
+
+export function useCommerce() {
+  const { $commerce, $commerceRevision } = useNuxtApp()
+  return { services: $commerce, revision: $commerceRevision }
+}
+
+export function useStoreContext() {
+  const { services, revision } = useCommerce()
+  const config = computed(() => { void revision.value; return services.storefront.config() })
+  const capabilities = computed(() => { void revision.value; return services.storefront.capabilities().resolved })
+  const profileLabel = computed(() => PROFILE_PRESETS[config.value.profile].label)
+  function switchStore(id: DemoStoreId) {
+    if (!(DEMO_STORE_IDS as readonly string[]).includes(id)) return
+    useCookie('cartref_demo_store', { sameSite: 'lax' }).value = id
+    window.location.assign('/')
+  }
+  return { config, capabilities, profileLabel, switchStore, storeId: services.storeId }
+}
+
+export function useCapabilities() {
+  const { capabilities } = useStoreContext()
+  return { has: (cap: Capability | string) => hasCapability(capabilities.value, cap), capabilities }
+}
+
+export function usePermissions() {
+  const session = useSessionStore()
+  return { can: (p: Permission) => can(session.session?.permissions, p) }
+}
+
+/** Applies published brand tokens to the document (storefront only). */
+export function useBrandHead() {
+  const { config } = useStoreContext()
+  useHead(() => {
+    const vars = resolveCssVariables(config.value.brand)
+    return {
+      htmlAttrs: { style: Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(';') },
+      link: [{ rel: 'stylesheet', href: googleFontsHref(config.value.brand), key: 'brand-fonts' }],
+    }
+  })
+}
+
+/** Client-side resource with loading/error, refetched on data revision or source changes. */
+export function useResource<T>(fn: () => Promise<T>, sources: WatchSource[] = []) {
+  const { revision } = useCommerce()
+  const data = shallowRef<T | null>(null)
+  const error = ref<unknown>(null)
+  const pending = ref(true)
+  let ticket = 0
+  async function refresh() {
+    const current = ++ticket
+    pending.value = true
+    try {
+      const result = await fn()
+      if (current === ticket) { data.value = result; error.value = null }
+    } catch (e) {
+      if (current === ticket) error.value = e
+    } finally {
+      if (current === ticket) pending.value = false
+    }
+  }
+  watch([revision, ...sources], refresh, { immediate: true })
+  return { data, error, pending, refresh }
+}
+
+export function useAssets() {
+  const { services, revision } = useCommerce()
+  const { data } = useAsyncData(`${services.storeId}:assets`, () => services.storefront.assets(), { watch: [revision], default: () => [] })
+  return computed(() => new Map((data.value ?? []).map(a => [a.id, a])))
+}
