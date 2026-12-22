@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, defineProps } from 'vue'
+import { useHead, useRoute } from '#imports'
 import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 const code = computed(() => props.error.statusCode)

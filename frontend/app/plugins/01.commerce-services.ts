@@ -1,3 +1,5 @@
+import { defineNuxtPlugin, refreshNuxtData, useCookie, useRuntimeConfig, useState } from '#imports'
+import { ref } from 'vue'
 import { createDemoClock, createIdGenerator } from '~/core/ports/runtime'
 import { isDemoStoreId } from '~/core/config/store-config'
 import { createMockServices } from '~/infrastructure/mock/mock-services'
@@ -17,7 +19,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     storage: import.meta.client ? browserStorage('local') : undefined,
     onChange: () => { revision.value += 1 },
   })
-  if (import.meta.client) window.addEventListener('storage', (e) => { if (e.key === services.demo.storageKey()) services.demo.reloadFromStorage() })
+  if (import.meta.client) globalThis.addEventListener('storage', (e: StorageEvent) => { if (e.key === services.demo.storageKey()) services.demo.reloadFromStorage() })
   if (import.meta.client && services.restoredFromStorage) nuxtApp.hook('app:suspense:resolve', () => { refreshNuxtData() })
   return { provide: { commerce: services, commerceRevision: revision } }
 })

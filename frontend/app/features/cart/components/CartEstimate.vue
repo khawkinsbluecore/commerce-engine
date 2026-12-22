@@ -7,7 +7,8 @@ const { cart, estimatedSubtotal, hasIssues } = useCartView()
 const { services } = useCommerce()
 const key = computed(() => `${JSON.stringify(cart.lines)}|${cart.couponCode ?? ''}`)
 const res = useResource(() => services.checkout.quote({ lines: cart.lines, couponCode: cart.couponCode, cartVersion: cart.version }), [key])
-const q = computed(() => (hasIssues.value || !cart.lines.length ? null : res.data.value?.quote ?? null))
+const q = computed(() => (hasIssues.value || !cart.lines.length || res.pending.value || res.error.value ? null : res.data.value?.quote ?? null))
+const calculating = computed(() => res.pending.value && !hasIssues.value)
 const p = computed(() => (props.compact ? 'drawer' : 'cart'))
 </script>
 
@@ -22,8 +23,9 @@ const p = computed(() => (props.compact ? 'drawer' : 'cart'))
     <div v-if="q && q.taxMinor > 0" class="flex justify-between"><span class="text-muted">{{ q.taxLabel }}</span><span :data-testid="`${p}-tax`">{{ formatMoney(q.taxMinor) }}</span></div>
     <div class="flex items-baseline justify-between border-t border-line pt-3">
       <span class="font-medium text-text">Total estimado</span>
-      <span :class="['font-semibold text-text', compact ? 'text-base' : 'text-xl']" :data-testid="`${p}-total`">{{ formatMoney(q?.totalMinor ?? estimatedSubtotal) }}</span>
+      <span :class="['font-semibold text-text', compact ? 'text-base' : 'text-xl']" :data-testid="`${p}-total`">{{ calculating ? 'Calculando…' : formatMoney(q?.totalMinor ?? estimatedSubtotal) }}</span>
     </div>
+    <p v-if="res.error.value && !hasIssues" class="text-xs text-danger" :data-testid="`${p}-estimate-error`">No pudimos calcular descuentos ahora; mostramos el subtotal sin descuento. <button type="button" class="underline" @click="res.refresh">Reintentar</button></p>
     <p class="text-xs text-muted">Sin costo de entrega. El total final se confirma en la revisión del checkout.</p>
   </div>
 </template>

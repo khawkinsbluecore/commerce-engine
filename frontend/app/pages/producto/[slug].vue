@@ -23,7 +23,7 @@ const imageIndex = ref(0)
 const gallery = computed(() => [...new Set([variant.value?.assetId, ...product.value.assetIds].filter(Boolean) as string[])])
 watch(variant, () => { imageIndex.value = 0; quantity.value = 1 })
 const needsSelection = computed(() => product.value.options.length > 0 && !variant.value)
-const taxRate = computed(() => config.value.taxScheme.rates[product.value.taxCategory] ?? 0)
+const taxRate = computed(() => (config.value.taxScheme.rates[product.value.taxCategory] ?? 0) / 10_000)
 const inCart = computed(() => (variant.value ? cart.quantityOf(variant.value.id) : 0))
 const maxAddable = computed(() => Math.max(0, Math.min(availableQty.value, MAX_LINE_QUANTITY) - inCart.value))
 function add() {

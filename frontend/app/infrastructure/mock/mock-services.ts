@@ -83,6 +83,7 @@ export function createMockServices(deps: MockServiceDeps) {
   function requireOrderAccess(orderId: string): Order {
     const o = db.orders.find(x => x.id === orderId)
     if (!o) throw notFound('Pedido')
+    if (session?.kind === 'customer' && o.customerId !== session.userId) throw notFound('Pedido')
     const isOwnerCustomer = session?.kind === 'customer' && o.customerId === session.userId && new Date(session.expiresAt) >= deps.clock.now()
     if (!isOwnerCustomer && (!o.buyerToken || ownedTokens()[orderId] !== o.buyerToken)) throw notFound('Pedido')
     return o
@@ -234,7 +235,7 @@ export function createMockServices(deps: MockServiceDeps) {
         }
         return session
       }, { mutate: true }),
-      logout() { session = null },
+      logout() { session = null; if (import.meta.client) sessionStorage.removeItem(OWNED_KEY) },
     },
 
     account: {
@@ -329,7 +330,7 @@ export function createMockServices(deps: MockServiceDeps) {
         get: (id: string) => run(() => { expireReservations(ctx()); const o = db.orders.find(x => x.id === id); if (!o) throw notFound('Pedido'); return { order: o, attempts: paymentAttemptsForOrder(ctx(), id), customer: db.customers.find(c => c.id === o.customerId) } }, { perm: 'orders.read' }),
         transition: (id: string, action: OrderAction, reason?: string) => run(() => transitionOrder(ctx(), id, action, reason), { perm: 'orders.fulfill', mutate: true }),
         addNote: (id: string, text: string) => run(() => addOrderNote(ctx(), id, text), { perm: 'orders.fulfill', mutate: true }),
-        exportAll: (q: ListQuery = {}) => run(() => { if (!capabilities().resolved['orders.export']) throw new AppError('FORBIDDEN', 'Exportación no habilitada en este perfil.'); appendAudit(ctx(), 'orders.exported', 'csv sintético'); return db.orders.filter(o => matches(`${o.orderNumber} ${o.contact.name}`, q.search) && orderInTab(o, q.filters?.tab)).map(o => ({ orderNumber: o.orderNumber, buyer: o.contact.name, status: o.status, paymentStatus: o.paymentStatus, fulfillmentStatus: o.fulfillmentStatus, totalMinor: o.totalMinor, createdAt: o.createdAt })) }, { perm: 'orders.export', mutate: true }),
+        exportAll: (q: ListQuery = {}) => run(() => { requireStaff('orders.read'); if (!capabilities().resolved['orders.export']) throw new AppError('FORBIDDEN', 'Exportación no habilitada en este perfil.'); appendAudit(ctx(), 'orders.exported', 'csv sintético'); return db.orders.filter(o => matches(`${o.orderNumber} ${o.contact.name}`, q.search) && orderInTab(o, q.filters?.tab)).map(o => ({ orderNumber: o.orderNumber, buyer: o.contact.name, status: o.status, paymentStatus: o.paymentStatus, fulfillmentStatus: o.fulfillmentStatus, totalMinor: o.totalMinor, createdAt: o.createdAt })) }, { perm: 'orders.export', mutate: true }),
       },
       payments: {
         list: (q: ListQuery) => run(() => paginate([...db.payments].reverse().filter(p => matches(`${p.orderNumber} ${p.providerRef ?? ''}`, q.search) && (!q.filters?.status || p.status === q.filters.status)), q), { perm: 'payments.read' }),
