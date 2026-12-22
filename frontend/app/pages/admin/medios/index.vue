@@ -11,21 +11,22 @@ const search = ref('')
 const folder = ref('')
 const sel = ref<(Asset & { references: string[] }) | null>(null)
 const uploadErr = ref('')
-const objectUrls: string[] = []
-onBeforeUnmount(() => objectUrls.forEach(u => URL.revokeObjectURL(u)))
+const objectUrls = useState<string[]>('media-object-urls', () => [])
+onMounted(() => window.addEventListener('pagehide', () => objectUrls.value.forEach(u => URL.revokeObjectURL(u)), { once: true }))
 const items = computed(() => (res.data.value ?? []).filter(a => a.status !== 'archived' && a.name.toLowerCase().includes(search.value.toLowerCase()) && (!folder.value || a.folder === folder.value)))
 async function onFile(e: Event) {
   uploadErr.value = ''
   const file = (e.target as HTMLInputElement).files?.[0]
   if (!file) return
   const err = validateFile(file); if (err) { uploadErr.value = err; return }
-  const url = URL.createObjectURL(file); objectUrls.push(url)
+  const url = URL.createObjectURL(file); objectUrls.value.push(url)
   const dims = await new Promise<{ width?: number; height?: number } | null>(r => { const i = new Image(); i.onload = () => r({ width: i.naturalWidth, height: i.naturalHeight }); i.onerror = () => r(null); i.src = url })
-  if (!dims) { uploadErr.value = 'No se pudo decodificar la imagen.'; return }
-  try { await services.admin.media.createTemporary({ name: file.name, type: file.type, size: file.size, ...dims }, url, folder.value || 'general'); toast.push('Archivo temporal agregado (se pierde al recargar)', 'success') } catch (x) { report(x) }
+  if (!dims) { URL.revokeObjectURL(url); uploadErr.value = 'No se pudo decodificar la imagen.'; return }
+  try { await services.admin.media.createTemporary({ name: file.name, type: file.type, size: file.size, ...dims }, url, folder.value || 'general'); toast.push('Archivo temporal agregado: puedes usarlo en productos, marca o contenido hasta recargar la página.', 'success'); await res.refresh() } catch (x) { report(x) }
+  ;(e.target as HTMLInputElement).value = ''
 }
-async function saveSel() { if (!sel.value) return; try { await services.admin.media.update(sel.value.id, sel.value); toast.push('Guardado', 'success') } catch (e) { report(e) } }
-async function archive() { if (!sel.value) return; try { await services.admin.media.archive(sel.value.id); sel.value = null; toast.push('Archivado', 'success') } catch (e) { report(e) } }
+async function saveSel() { if (!sel.value) return; try { await services.admin.media.update(sel.value.id, sel.value); toast.push('Guardado', 'success'); await res.refresh() } catch (e) { report(e) } }
+async function archive() { if (!sel.value) return; try { await services.admin.media.archive(sel.value.id); if (sel.value.src.startsWith('blob:')) URL.revokeObjectURL(sel.value.src); sel.value = null; await res.refresh(); toast.push('Archivado', 'success') } catch (e) { report(e) } }
 const open = computed({ get: () => !!sel.value, set: v => { if (!v) sel.value = null } })
 </script>
 

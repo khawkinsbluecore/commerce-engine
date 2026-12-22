@@ -7,6 +7,8 @@ const cart = useCartStore()
 const { services } = useCommerce()
 const { data: nav } = await useAsyncData(`${services.storeId}:nav`, () => services.storefront.navigation())
 const mobileOpen = ref(false)
+const assets = useAssets()
+const logoSrc = computed(() => (config.value.brand.logoAssetId ? assets.value.get(config.value.brand.logoAssetId)?.src : undefined))
 const editorial = computed(() => config.value.brand.layoutPreset === 'editorial-boutique')
 </script>
 
@@ -14,7 +16,7 @@ const editorial = computed(() => config.value.brand.layoutPreset === 'editorial-
   <header class="border-b border-line bg-bg/95 backdrop-blur" data-testid="store-header">
     <div :class="['mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6', editorial ? 'h-20' : 'h-16']">
       <button type="button" class="grid size-11 place-items-center md:hidden" aria-label="Abrir menú" data-testid="store-mobile-menu" @click="mobileOpen = true"><Menu class="size-5" aria-hidden="true" /></button>
-      <NuxtLink to="/" :class="['font-heading font-semibold tracking-tight text-text', editorial ? 'text-2xl italic' : 'text-xl']" data-testid="store-logo">{{ config.brand.logoText }}</NuxtLink>
+      <NuxtLink to="/" :class="['font-heading font-semibold tracking-tight text-text', editorial ? 'text-2xl italic' : 'text-xl']" data-testid="store-logo"><img v-if="logoSrc" :src="logoSrc" :alt="config.brand.logoText" class="h-9 w-auto max-w-[170px] object-contain"><template v-else>{{ config.brand.logoText }}</template></NuxtLink>
       <nav class="ml-6 hidden items-center gap-5 text-sm md:flex" aria-label="Principal">
         <NuxtLink to="/catalogo" class="text-muted hover:text-text" active-class="!text-text font-medium">Catálogo</NuxtLink>
         <NuxtLink v-for="c in nav?.categories.slice(0, 3)" :key="c.id" :to="`/categorias/${c.slug}`" class="text-muted hover:text-text" active-class="!text-text font-medium">{{ c.name }}</NuxtLink>

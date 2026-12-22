@@ -37,7 +37,7 @@ export function startPayment(ctx: FlowContext, orderId: string, idempotencyKey: 
   const order = getOrder(ctx, orderId)
   const attempts = attemptsOf(ctx, orderId)
   const sameKey = attempts.find(a => a.idempotencyKey === idempotencyKey)
-  if (sameKey) return sameKey
+  if (sameKey && !['failed', 'expired', 'cancelled'].includes(sameKey.status)) return sameKey
   const succeeded = attempts.find(a => a.status === 'succeeded')
   if (succeeded) return succeeded
   const open = attempts.find(a => a.status === 'pending' || a.status === 'processing')
@@ -55,7 +55,7 @@ export function startPayment(ctx: FlowContext, orderId: string, idempotencyKey: 
   const now = ctx.clock.nowIso()
   const attempt: PaymentAttempt = {
     id: ctx.ids.next('pay'), orderId, orderNumber: order.orderNumber, provider: 'yappy-demo', status: 'pending', amountMinor: order.totalMinor, currency: 'USD',
-    idempotencyKey, history: [{ at: now, status: 'pending', note: 'Intento creado en el simulador (sin tráfico a Yappy)' }], createdAt: now, updatedAt: now,
+    idempotencyKey: sameKey ? `${idempotencyKey}:${attempts.length}` : idempotencyKey, history: [{ at: now, status: 'pending', note: 'Intento creado en el simulador (sin tráfico a Yappy)' }], createdAt: now, updatedAt: now,
   }
   ctx.db.payments.push(attempt)
   order.paymentStatus = 'pending'

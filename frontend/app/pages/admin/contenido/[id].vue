@@ -11,11 +11,12 @@ const page = ref<Page | null>(null)
 const previewOpen = ref(false)
 const newType = ref<SectionType>('richText')
 const assets = computed(() => [...useAssets().value.values()])
-onMounted(async () => { try { page.value = await services.admin.pages.get(id) } catch (e) { report(e) } })
+const guard = useUnsavedGuard(() => page.value?.draft)
+onMounted(async () => { try { page.value = await services.admin.pages.get(id); guard.arm() } catch (e) { report(e) } })
 const canLayout = computed(() => has('branding.sectionLayouts'))
 function move(i: number, d: number) { const s = page.value!.draft.sections; const [x] = s.splice(i, 1); s.splice(i + d, 0, x!) }
-async function saveDraft() { try { page.value = await services.admin.pages.saveDraft(id, page.value!.draft); toast.push('Borrador guardado', 'success') } catch (e) { report(e) } }
-async function publish() { try { await services.admin.pages.saveDraft(id, page.value!.draft); page.value = await services.admin.pages.publish(id); toast.push('Página publicada (demo)', 'success') } catch (e) { report(e) } }
+async function saveDraft() { try { page.value = await services.admin.pages.saveDraft(id, page.value!.draft); guard.arm(); toast.push('Borrador guardado', 'success') } catch (e) { report(e) } }
+async function publish() { try { await services.admin.pages.saveDraft(id, page.value!.draft); page.value = await services.admin.pages.publish(id); guard.arm(); toast.push('Página publicada (demo)', 'success') } catch (e) { report(e) } }
 const lines = (arr: string[]) => arr.join('\n')
 </script>
 

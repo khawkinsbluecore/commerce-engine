@@ -10,7 +10,7 @@ const { services } = useCommerce()
 const { can } = usePermissions()
 const now = services.clock.now()
 const range = { from: dayKey(new Date(now.getTime() - 29 * 86_400_000).toISOString()), to: dayKey(now.toISOString()) }
-const dash = useResource(() => (can('products.read') ? services.admin.dashboard() : Promise.resolve({ orders: [], lowStock: [] })))
+const dash = useResource(() => services.admin.dashboard())
 const kpi = useResource(() => (can('analytics.read') ? services.admin.analytics(range) : Promise.resolve(null)))
 </script>
 
@@ -24,7 +24,7 @@ const kpi = useResource(() => (can('analytics.read') ? services.admin.analytics(
       <MetricCard label="Ticket promedio" :value="formatMoney(kpi.data.value.summary.averageTicketMinor)" testid="kpi-avg-ticket" />
     </div>
     <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
-      <section><h2 class="mb-3 font-semibold">Pedidos recientes</h2>
+      <section v-if="dash.data.value?.canOrders !== false"><h2 class="mb-3 font-semibold">Pedidos recientes</h2>
         <AsyncView :pending="dash.pending.value" :error="dash.error.value" @retry="dash.refresh">
           <DataTable caption="Pedidos recientes" :columns="[{ key: 'orderNumber', label: 'Pedido' }, { key: 'status', label: 'Estado' }, { key: 'pay', label: 'Pago' }, { key: 'total', label: 'Total' }, { key: 'date', label: 'Fecha' }]" :rows="dash.data.value?.orders ?? []" :row-key="r => r.id" testid="dashboard-orders">
             <template #cell-orderNumber="{ row }"><NuxtLink :to="`/admin/pedidos/${row.id}`" class="font-mono font-medium text-primary hover:underline">{{ row.orderNumber }}</NuxtLink></template>

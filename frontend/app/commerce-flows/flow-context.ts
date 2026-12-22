@@ -47,8 +47,7 @@ export function orderEvent(ctx: FlowContext, order: Order, type: string, message
 }
 
 /** One notification per (order, type); a simulated failure never reverts the order. */
-export function enqueueNotification(ctx: FlowContext, type: NotificationType, order: Order) {
-  const dedupeKey = `${order.id}:${type}`
+export function enqueueNotification(ctx: FlowContext, type: NotificationType, order: Order, dedupeKey = `${order.id}:${type}`) {
   if (ctx.db.notificationLogs.some(l => l.dedupeKey === dedupeKey)) return
   const tpl = ctx.db.templates.find(t => t.type === type)
   if (!tpl?.enabled) return
@@ -56,7 +55,7 @@ export function enqueueNotification(ctx: FlowContext, type: NotificationType, or
   const failed = ctx.scenario.notificationFailure
   ctx.db.notificationLogs.unshift({
     id: ctx.ids.next('ntf'), dedupeKey, type, channel: 'email', orderId: order.id, orderNumber: order.orderNumber,
-    recipientMasked: maskRecipient(order.contact.email), subject: renderTemplate(tpl.subject, vars),
+    recipientMasked: maskRecipient(order.contact.email), subject: renderTemplate(tpl.subject, vars), body: renderTemplate(tpl.body, vars),
     status: failed ? 'simulated_failed' : 'simulated_sent', failureReason: failed ? 'Fallo simulado del proveedor (escenario demo)' : undefined, createdAt: ctx.clock.nowIso(),
   })
   orderEvent(ctx, order, 'notification', `Notificación demo "${NOTIFICATION_TYPE_LABELS[type]}" ${failed ? 'falló (simulado)' : 'registrada (no se envió correo real)'}`)

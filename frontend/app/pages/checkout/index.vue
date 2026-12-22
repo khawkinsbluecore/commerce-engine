@@ -5,6 +5,7 @@ import { PANAMA_AREAS, type DeliveryAddress } from '~/features/shipping/domain/s
 import type { Quote } from '~/features/checkout/domain/quote'
 import { ELIGIBILITY_MESSAGES } from '~/features/promotions/domain/promotion'
 import { useCartStore } from '~/stores/cart'
+import { useCartView } from '~/features/cart/composables/useCartView'
 import { useSessionStore } from '~/stores/session'
 definePageMeta({ layout: 'checkout' })
 useSeoMeta({ title: 'Checkout', robots: 'noindex, nofollow' })
@@ -30,7 +31,9 @@ const alert = ref<{ tone: 'warning' | 'danger'; text: string } | null>(null)
 const submitting = ref(false)
 const quoting = ref(false)
 let idemKey = crypto.randomUUID()
-const { data: methods } = useResource(() => services.checkout.shippingOptions())
+const { data: methods, error: methodsError, refresh: refreshMethods } = useResource(() => services.checkout.shippingOptions())
+const { priceChanges } = useCartView()
+watch(() => priceChanges.value.length, (n) => { if (n) navigateTo('/carrito') })
 const method = computed(() => methods.value?.find(m => m.id === methodId.value))
 onMounted(async () => {
   if (!cart.lines.length) return navigateTo('/carrito')
@@ -89,7 +92,7 @@ const show = (n: number) => !wizard.value || step.value === n
       <li v-for="(s, i) in ['Contacto', 'Entrega', 'Revisión']" :key="s" :aria-current="step === i + 1 ? 'step' : undefined" :class="['rounded-pill border px-3 py-1', step === i + 1 ? 'border-primary bg-primary text-on-primary' : 'border-line text-muted']">{{ i + 1 }}. {{ s }}</li>
     </ol>
     <InlineAlert v-if="alert" :tone="alert.tone" class="mt-4" testid="checkout-alert">{{ alert.text }}</InlineAlert>
-    <form class="mt-6 grid gap-8 lg:grid-cols-[1fr_360px]" novalidate @submit.prevent="submit">
+    <form class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]" novalidate @submit.prevent="submit">
       <div class="space-y-8">
         <section v-show="show(1)" class="space-y-4 rounded-brand border border-line bg-surface p-5" aria-labelledby="sec-contact">
           <h2 id="sec-contact" class="text-lg font-semibold">1. Contacto</h2>
@@ -122,6 +125,8 @@ const show = (n: number) => !wizard.value || step.value === n
             <TextField v-model="address.line1" label="Calle, edificio o casa" required autocomplete="address-line1" :error="errors['address.line1']" testid="address-line1" />
             <TextField v-model="address.reference" class="sm:col-span-2" label="Punto de referencia" required :error="errors['address.reference']" testid="address-reference" />
           </div>
+          <InlineAlert v-if="methodsError" tone="danger" testid="shipping-load-error">No pudimos cargar los métodos de entrega. <button type="button" class="underline" data-testid="shipping-retry" @click="refreshMethods">Reintentar</button></InlineAlert>
+          <InlineAlert v-if="quoteError && method?.type !== 'delivery' && !quote" tone="danger" testid="quote-load-error">{{ quoteError }} <button type="button" class="underline" data-testid="quote-retry" @click="refreshQuote">Reintentar</button></InlineAlert>
           <InlineAlert v-if="quoteError && method?.type === 'delivery'" tone="warning" testid="coverage-alert">{{ quoteError }} <template v-if="methods?.some(m => m.type === 'pickup')">Puedes elegir retiro en tienda.</template></InlineAlert>
           <div v-if="wizard" class="flex gap-2"><AppButton variant="secondary" @click="step = 1">Atrás</AppButton><AppButton :disabled="!methodId" data-testid="checkout-next-2" @click="step = 3">Continuar a revisión</AppButton></div>
         </section>

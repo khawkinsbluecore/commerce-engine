@@ -49,6 +49,7 @@ interface _GlobalComponents {
   TextField: typeof import("../../app/components/ui/TextField.vue")['default']
   BrandAdmin: typeof import("../../app/features/branding/components/BrandAdmin.vue")['default']
   CartDrawer: typeof import("../../app/features/cart/components/CartDrawer.vue")['default']
+  CartEstimate: typeof import("../../app/features/cart/components/CartEstimate.vue")['default']
   CartLines: typeof import("../../app/features/cart/components/CartLines.vue")['default']
   CheckoutTotals: typeof import("../../app/features/checkout/components/CheckoutTotals.vue")['default']
   PrivacyRequestForm: typeof import("../../app/features/customers/components/PrivacyRequestForm.vue")['default']
@@ -187,6 +188,7 @@ interface _GlobalComponents {
   LazyTextField: LazyComponent<typeof import("../../app/components/ui/TextField.vue")['default']>
   LazyBrandAdmin: LazyComponent<typeof import("../../app/features/branding/components/BrandAdmin.vue")['default']>
   LazyCartDrawer: LazyComponent<typeof import("../../app/features/cart/components/CartDrawer.vue")['default']>
+  LazyCartEstimate: LazyComponent<typeof import("../../app/features/cart/components/CartEstimate.vue")['default']>
   LazyCartLines: LazyComponent<typeof import("../../app/features/cart/components/CartLines.vue")['default']>
   LazyCheckoutTotals: LazyComponent<typeof import("../../app/features/checkout/components/CheckoutTotals.vue")['default']>
   LazyPrivacyRequestForm: LazyComponent<typeof import("../../app/features/customers/components/PrivacyRequestForm.vue")['default']>

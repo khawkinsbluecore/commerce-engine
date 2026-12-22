@@ -42,6 +42,7 @@ export interface Order {
   stockReserved: boolean
   stockConsumed: boolean
   promotionUsageCounted: boolean
+  buyerToken?: string
   reservationExpiresAt: string
   paidAt?: string
   notes: { at: string; author: string; text: string }[]
@@ -82,7 +83,7 @@ export function applyTransition(o: Order, action: OrderAction): Pick<Order, 'sta
 }
 
 /** Buyer-facing combined label. */
-export function buyerStatusLabel(o: Order): string {
+export function buyerStatusLabel(o: Pick<Order, 'status' | 'paymentStatus' | 'fulfillmentStatus'>): string {
   if (o.status === 'cancelled') return 'Cancelado'
   if (o.paymentStatus !== 'succeeded') return 'Pendiente de pago'
   if (o.fulfillmentStatus === 'ready_for_pickup') return 'Listo para retirar'

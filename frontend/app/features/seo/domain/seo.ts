@@ -3,7 +3,7 @@ import type { Page } from '~/features/storefront/domain/content'
 import { priceRange } from '~/features/products/domain/product'
 
 export interface Redirect { id: string; from: string; to: string; createdAt: string; status: 'pending_backend' }
-export interface SeoEntity { id: string; kind: 'home' | 'product' | 'category' | 'collection' | 'page'; name: string; path: string; title: string; description: string; indexable: boolean; issues: string[] }
+export interface SeoEntity { id: string; kind: 'home' | 'product' | 'category' | 'collection' | 'page'; name: string; path: string; title: string; description: string; indexable: boolean; ogAssetId?: string; issues: string[] }
 
 export const canonicalUrl = (origin: string, path: string) => `${origin.replace(/\/$/, '')}${path.split('?')[0]}`
 
@@ -41,11 +41,11 @@ export function buildSeoEntities(data: { products: Product[]; categories: Catego
   const pd = dups(data.products.map(p => p.slug))
   const home = data.pages.find(p => p.kind === 'home')
   const list: SeoEntity[] = []
-  if (home) list.push({ id: home.id, kind: 'home', name: 'Inicio', path: '/', title: home.seo.title ?? '', description: home.seo.description ?? '', indexable: home.seo.indexable, issues: issuesFor(home.seo.title ?? '', home.seo.description ?? '', '', new Set()) })
-  for (const p of data.products.filter(x => x.status !== 'archived')) list.push({ id: p.id, kind: 'product', name: p.name, path: `/producto/${p.slug}`, title: p.seo.title ?? '', description: p.seo.description ?? '', indexable: p.seo.indexable && p.status === 'active', issues: issuesFor(p.seo.title ?? '', p.seo.description ?? '', p.slug, pd) })
-  for (const c of data.categories) list.push({ id: c.id, kind: 'category', name: c.name, path: `/categorias/${c.slug}`, title: c.seo.title ?? '', description: c.seo.description ?? '', indexable: c.seo.indexable && c.active, issues: issuesFor(c.seo.title ?? '', c.seo.description ?? '', c.slug, new Set()) })
-  for (const c of data.collections) list.push({ id: c.id, kind: 'collection', name: c.name, path: `/colecciones/${c.slug}`, title: c.seo.title ?? '', description: c.seo.description ?? '', indexable: c.seo.indexable && c.status === 'published', issues: issuesFor(c.seo.title ?? '', c.seo.description ?? '', c.slug, new Set()) })
-  for (const p of data.pages.filter(x => x.kind !== 'home')) list.push({ id: p.id, kind: 'page', name: p.published.title, path: `/${p.kind === 'legal' ? 'legal' : 'paginas'}/${p.slug}`, title: p.seo.title ?? '', description: p.seo.description ?? '', indexable: p.seo.indexable, issues: issuesFor(p.seo.title ?? '', p.seo.description ?? '', p.slug, new Set()) })
+  if (home) list.push({ id: home.id, kind: 'home', name: 'Inicio', path: '/', title: home.seo.title ?? '', description: home.seo.description ?? '', indexable: home.seo.indexable, ogAssetId: home.seo.ogAssetId, issues: issuesFor(home.seo.title ?? '', home.seo.description ?? '', '', new Set()) })
+  for (const p of data.products.filter(x => x.status !== 'archived')) list.push({ id: p.id, kind: 'product', name: p.name, path: `/producto/${p.slug}`, title: p.seo.title ?? '', description: p.seo.description ?? '', indexable: p.seo.indexable && p.status === 'active', ogAssetId: p.seo.ogAssetId, issues: issuesFor(p.seo.title ?? '', p.seo.description ?? '', p.slug, pd) })
+  for (const c of data.categories) list.push({ id: c.id, kind: 'category', name: c.name, path: `/categorias/${c.slug}`, title: c.seo.title ?? '', description: c.seo.description ?? '', indexable: c.seo.indexable && c.active, ogAssetId: c.seo.ogAssetId, issues: issuesFor(c.seo.title ?? '', c.seo.description ?? '', c.slug, new Set()) })
+  for (const c of data.collections) list.push({ id: c.id, kind: 'collection', name: c.name, path: `/colecciones/${c.slug}`, title: c.seo.title ?? '', description: c.seo.description ?? '', indexable: c.seo.indexable && c.status === 'published', ogAssetId: c.seo.ogAssetId, issues: issuesFor(c.seo.title ?? '', c.seo.description ?? '', c.slug, new Set()) })
+  for (const p of data.pages.filter(x => x.kind !== 'home')) list.push({ id: p.id, kind: 'page', name: p.published.title, path: `/${p.kind === 'legal' ? 'legal' : 'paginas'}/${p.slug}`, title: p.seo.title ?? '', description: p.seo.description ?? '', indexable: p.seo.indexable, ogAssetId: p.seo.ogAssetId, issues: issuesFor(p.seo.title ?? '', p.seo.description ?? '', p.slug, new Set()) })
   return list
 }
 

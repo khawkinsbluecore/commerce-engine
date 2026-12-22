@@ -14,7 +14,14 @@ const tpl = ref<NotificationTemplate | null>(null)
 watch(() => templates.data.value, v => { if (props.templateId && v && !tpl.value) tpl.value = structuredClone(v.find(t => t.id === props.templateId) ?? null) }, { immediate: true })
 const sample = computed(() => ({ orderNumber: 'SDC-1099', status: 'Pagado', storeName: config.value.name, totalFormatted: '$31.00' }))
 const tplError = computed(() => (tpl.value ? validateTemplate(tpl.value.subject) ?? validateTemplate(tpl.value.body) : null))
-async function save() { try { await services.admin.notifications.saveTemplate(tpl.value!); toast.push('Plantilla guardada', 'success') } catch (e) { report(e) } }
+const saving = ref(false)
+const sending = ref(false)
+async function save() { saving.value = true; try { await services.admin.notifications.saveTemplate(tpl.value!); toast.push('Plantilla guardada', 'success') } catch (e) { report(e) } finally { saving.value = false } }
+async function simulate() {
+  sending.value = true
+  try { await services.admin.notifications.saveTemplate(tpl.value!); const log = await services.admin.notifications.simulateSend(tpl.value!.id); toast.push(log?.status === 'simulated_failed' ? 'Envío simulado falló (escenario activo). El pedido no cambia.' : `Envío simulado registrado con el pedido ${log?.orderNumber}. No se envió correo real.`, log?.status === 'simulated_failed' ? 'warning' : 'success') } catch (e) { report(e) } finally { sending.value = false }
+}
+const openLog = ref<string | null>(null)
 </script>
 
 <template>
@@ -26,7 +33,7 @@ async function save() { try { await services.admin.notifications.saveTemplate(tp
       <AsyncView :pending="logs.pending.value" :error="logs.error.value" @retry="logs.refresh">
         <DataTable caption="Registro de notificaciones" :columns="[{ key: 'd', label: 'Fecha' }, { key: 't', label: 'Tipo' }, { key: 'o', label: 'Pedido' }, { key: 'r', label: 'Destinatario' }, { key: 's', label: 'Estado' }]" :rows="logs.data.value?.items ?? []" :row-key="r => r.id" testid="notification-logs">
           <template #cell-d="{ row }">{{ formatDateTime(row.createdAt) }}</template>
-          <template #cell-t="{ row }">{{ NOTIFICATION_TYPE_LABELS[row.type] }}<span class="block text-xs text-muted">{{ row.subject }}</span></template>
+          <template #cell-t="{ row }">{{ NOTIFICATION_TYPE_LABELS[row.type] }}<span class="block text-xs text-muted">{{ row.subject }}</span><button v-if="row.body" type="button" class="text-xs text-primary underline" :data-testid="`notification-body-toggle-${row.id}`" @click="openLog = openLog === row.id ? null : row.id">{{ openLog === row.id ? 'Ocultar contenido' : 'Ver contenido' }}</button><span v-if="openLog === row.id" class="mt-1 block whitespace-pre-line rounded bg-subtle p-2 text-xs" :data-testid="`notification-body-${row.id}`">{{ row.body }}</span></template>
           <template #cell-o="{ row }"><span class="font-mono">{{ row.orderNumber }}</span></template>
           <template #cell-r="{ row }"><span class="font-mono text-xs">{{ row.recipientMasked }}</span></template>
           <template #cell-s="{ row }"><StatusBadge :tone="row.status === 'simulated_sent' ? 'success' : row.status === 'simulated_failed' ? 'danger' : 'info'" :label="NOTIFICATION_STATUS_LABELS[row.status]" /><span v-if="row.failureReason" class="block text-xs text-danger">{{ row.failureReason }}</span></template>
@@ -43,7 +50,7 @@ async function save() { try { await services.admin.notifications.saveTemplate(tp
         <p class="text-xs text-muted">Variables permitidas: <code v-for="v in TEMPLATE_VARIABLES" :key="v" class="mr-1">{{ `\{\{${v}\}\}` }}</code></p>
         <CheckboxField v-model="tpl.enabled" label="Plantilla habilitada" />
         <InlineAlert v-if="tplError" tone="danger" testid="template-error">{{ tplError }}</InlineAlert>
-        <AppButton :disabled="!!tplError || !can('notifications.write')" data-testid="template-save" @click="save">Guardar</AppButton>
+        <div class="flex flex-wrap gap-2"><AppButton :disabled="!!tplError || !can('notifications.write') || saving" data-testid="template-save" @click="save">Guardar</AppButton><AppButton variant="secondary" :disabled="!!tplError || !can('notifications.write') || sending" data-testid="template-simulate-send" @click="simulate">Guardar y simular envío</AppButton></div>
       </div>
       <div class="rounded-lg border border-line bg-surface p-5 text-sm" data-testid="template-preview"><p class="text-xs font-semibold uppercase text-muted">Vista previa (datos sintéticos)</p><p class="mt-3 font-semibold">{{ renderTemplate(tpl.subject, sample) }}</p><p class="mt-2 whitespace-pre-line">{{ renderTemplate(tpl.body, sample) }}</p></div>
     </div>

@@ -23,7 +23,7 @@ import { maskEmail } from '~/core/utils/format'
 import { placeOrder, quote, type PlaceOrderInput } from '~/commerce-flows/checkout.flow'
 import { expireReservations, paymentAttemptsForOrder, simulateOutcome, startPayment } from '~/commerce-flows/payment.flow'
 import { addOrderNote, transitionOrder } from '~/commerce-flows/order.flow'
-import { appendAudit, moveStock, SYSTEM_ACTOR, type FlowContext } from '~/commerce-flows/flow-context'
+import { appendAudit, enqueueNotification, moveStock, SYSTEM_ACTOR, type FlowContext } from '~/commerce-flows/flow-context'
 import { datasetKey, type DemoDataset } from './dataset'
 import { seedStudioCafe } from './seed/studio-cafe'
 import { seedAtelierHome } from './seed/atelier-home'
@@ -66,9 +66,26 @@ export function createMockServices(deps: MockServiceDeps) {
   const ctx = (): FlowContext => ({ db, clock: deps.clock, ids: deps.ids, actor: actor(), scenario: { notificationFailure: scenario.notificationFailure } })
   const persist = () => { deps.storage?.write(datasetKey(...keyParts()), JSON.stringify(db)); deps.onChange() }
 
-  function requireStaff(p: Permission) {
+  function staffPermissions(): Permission[] {
     if (!session || session.kind !== 'staff' || new Date(session.expiresAt) < deps.clock.now()) throw new AppError('UNAUTHENTICATED')
-    if (!can(session.permissions, p)) { appendAudit(ctx(), `denied:${p}`, 'acceso', 'denied'); throw new AppError('FORBIDDEN') }
+    const u = db.users.find(x => x.id === session!.userId && x.status === 'active')
+    if (!u) { session = null; throw new AppError('UNAUTHENTICATED', 'Tu usuario fue desactivado. Inicia sesión de nuevo.') }
+    const perms = db.roles.find(r => r.id === u.roleId)?.permissions ?? []
+    session.roleId = u.roleId; session.permissions = perms
+    return perms
+  }
+  function requireStaff(p: Permission) {
+    if (!can(staffPermissions(), p)) { appendAudit(ctx(), `denied:${p}`, 'acceso', 'denied'); throw new AppError('FORBIDDEN') }
+  }
+  const OWNED_KEY = `cartref:owned-orders:v1:${deps.storeId}`
+  const ownedTokens = (): Record<string, string> => { try { return import.meta.client ? JSON.parse(sessionStorage.getItem(OWNED_KEY) ?? '{}') : {} } catch { return {} } }
+  function rememberOwned(orderId: string, token: string) { if (import.meta.client) sessionStorage.setItem(OWNED_KEY, JSON.stringify({ ...ownedTokens(), [orderId]: token })) }
+  function requireOrderAccess(orderId: string): Order {
+    const o = db.orders.find(x => x.id === orderId)
+    if (!o) throw notFound('Pedido')
+    const isOwnerCustomer = session?.kind === 'customer' && o.customerId === session.userId && new Date(session.expiresAt) >= deps.clock.now()
+    if (!isOwnerCustomer && (!o.buyerToken || ownedTokens()[orderId] !== o.buyerToken)) throw notFound('Pedido')
+    return o
   }
   function requireCustomer(): Customer {
     if (!session || session.kind !== 'customer' || new Date(session.expiresAt) < deps.clock.now()) throw new AppError('UNAUTHENTICATED')
@@ -86,8 +103,9 @@ export function createMockServices(deps: MockServiceDeps) {
     return structuredClone(result)
   }
 
+  const orderInTab = (o: Order, tab?: string) => !tab || (tab === 'pending' ? o.status === 'pending' : tab === 'paid' ? o.paymentStatus === 'succeeded' : tab === 'processing' ? o.status === 'processing' && o.fulfillmentStatus !== 'shipped' : tab === 'shipped' ? ['shipped', 'delivered'].includes(o.fulfillmentStatus) : tab === 'cancelled' ? o.status === 'cancelled' : true)
   const publicProducts = () => (scenario.emptyCatalog ? [] : db.products.filter(p => p.status === 'active'))
-  const availabilityOf = (p: Product) => Object.fromEntries(p.variants.map(v => [v.id, Math.max(0, available(db.inventory.find(i => i.variantId === v.id) ?? { onHand: 0, reserved: 0, variantId: '', locationId: '' }))]))
+  const availabilityOf = (p: Product) => Object.fromEntries(p.variants.filter(v => v.active).map(v => [v.id, Math.max(0, available(db.inventory.find(i => i.variantId === v.id) ?? { onHand: 0, reserved: 0, variantId: '', locationId: '' }))]))
   const withAvailability = (p: Product) => ({ ...p, availability: availabilityOf(p) })
   const capabilities = () => resolveCapabilities(db.config.profile, db.config.capabilityOverrides)
 
@@ -101,6 +119,19 @@ export function createMockServices(deps: MockServiceDeps) {
     demo: {
       scenario,
       reset() { db = seedFor(deps.storeId, deps.baseTime); persist() },
+      exhaustVariant(variantId: string) {
+        const pos = db.inventory.find(i => i.variantId === variantId); if (!pos || available(pos) <= 0) return
+        moveStock(ctx(), variantId, 'adjust', -available(pos), { reason: 'correction', note: 'Escenario demo: agotar stock' }); persist()
+      },
+      bumpPrice(variantId: string) {
+        const v = db.products.flatMap(p => p.variants).find(x => x.id === variantId); if (!v) return
+        v.priceMinor = Math.round(v.priceMinor * 1.1); appendAudit(ctx(), 'demo.price_changed', v.sku); persist()
+      },
+      reloadFromStorage() {
+        const raw = deps.storage?.read(datasetKey(...keyParts())); if (!raw) return
+        try { const parsed = JSON.parse(raw) as DemoDataset; if (parsed.schemaVersion === 1 && parsed.config?.storeId === deps.storeId) { const temp = db.assets.filter(a => a.status === 'temporary'); db = parsed; db.assets = [...temp, ...parsed.assets.filter(a => a.status !== 'temporary')]; deps.onChange() } } catch { /* keep current */ }
+      },
+      storageKey: () => datasetKey(...keyParts()),
       advanceClock(minutes: number) { (deps.clock as Clock & { advance?: (m: number) => void }).advance?.(minutes); expireReservations(ctx()); persist() },
     },
 
@@ -169,15 +200,17 @@ export function createMockServices(deps: MockServiceDeps) {
       placeOrder: (input: PlaceOrderInput, key: string) => run(() => {
         if (input.accountCustomerId) { const c = requireCustomer(); if (c.id !== input.accountCustomerId) throw new AppError('FORBIDDEN') }
         const o = placeOrder(ctx(), input, key)
+        if (!o.buyerToken) o.buyerToken = deps.ids.next('tok') + Math.random().toString(36).slice(2)
+        rememberOwned(o.id, o.buyerToken)
         return { id: o.id, orderNumber: o.orderNumber, totalMinor: o.totalMinor }
       }, { mutate: true }),
-      startPayment: (orderId: string, key: string) => run(() => startPayment(ctx(), orderId, key, !scenario.paymentUnavailable), { mutate: true }),
-      simulatePayment: (attemptId: string, outcome: DemoPaymentOutcome) => run(() => simulateOutcome(ctx(), attemptId, outcome), { mutate: true }),
+      startPayment: (orderId: string, key: string) => run(() => (requireOrderAccess(orderId), startPayment(ctx(), orderId, key, !scenario.paymentUnavailable)), { mutate: true }),
+      simulatePayment: (attemptId: string, outcome: DemoPaymentOutcome) => run(() => { const a = db.payments.find(p => p.id === attemptId); if (!a) throw notFound('Pago'); requireOrderAccess(a.orderId); return simulateOutcome(ctx(), attemptId, outcome) }, { mutate: true }),
       orderResult: (orderId: string) => run(() => {
         expireReservations(ctx())
-        const o = db.orders.find(x => x.id === orderId)
-        if (!o) throw notFound('Pedido')
-        return { order: { ...o, contact: { name: o.contact.name.split(' ')[0] ?? '', email: maskEmail(o.contact.email) } }, attempts: paymentAttemptsForOrder(ctx(), orderId) }
+        const o = requireOrderAccess(orderId)
+        const order = { id: o.id, orderNumber: o.orderNumber, status: o.status, paymentStatus: o.paymentStatus, fulfillmentStatus: o.fulfillmentStatus, lines: o.lines, subtotalMinor: o.subtotalMinor, discountMinor: o.discountMinor, promotionName: o.promotionName, shippingMinor: o.shippingMinor, taxMinor: o.taxMinor, taxIncluded: o.taxIncluded, totalMinor: o.totalMinor, currency: o.currency, delivery: o.delivery, createdAt: o.createdAt, contact: { name: o.contact.name.split(' ')[0] ?? '' } }
+        return { order, attempts: paymentAttemptsForOrder(ctx(), orderId).map(a => ({ id: a.id, status: a.status, providerRef: a.providerRef, failureReason: a.failureReason })) }
       }),
     },
 
@@ -215,8 +248,10 @@ export function createMockServices(deps: MockServiceDeps) {
     admin: {
       dashboard: () => run(() => {
         expireReservations(ctx())
-        return { orders: db.orders.slice(0, 6), lowStock: db.products.filter(p => p.status === 'active').flatMap(p => p.variants.map(v => ({ product: p, variant: v, pos: db.inventory.find(i => i.variantId === v.id)! }))).filter(x => x.pos && available(x.pos) <= x.product.lowStockThreshold).slice(0, 8) }
-      }, { perm: 'products.read' }),
+        const perms = staffPermissions()
+        const canStock = can(perms, 'inventory.read') || can(perms, 'products.read')
+        return { orders: can(perms, 'orders.read') ? db.orders.slice(0, 6).map(o => ({ id: o.id, orderNumber: o.orderNumber, status: o.status, paymentStatus: o.paymentStatus, totalMinor: o.totalMinor, createdAt: o.createdAt })) : [], canOrders: can(perms, 'orders.read'), lowStock: !canStock ? [] : db.products.filter(p => p.status === 'active').flatMap(p => p.variants.map(v => ({ product: p, variant: v, pos: db.inventory.find(i => i.variantId === v.id)! }))).filter(x => x.pos && available(x.pos) <= x.product.lowStockThreshold).slice(0, 8) }
+      }),
       products: {
         list: (q: ListQuery) => run(() => paginate(db.products.filter(p => matches(`${p.name} ${p.variants.map(v => v.sku).join(' ')}`, q.search) && (!q.filters?.status || p.status === q.filters.status)).map(p => ({ ...p, stock: p.variants.reduce((a, v) => a + (db.inventory.find(i => i.variantId === v.id)?.onHand ?? 0), 0) })), q), { perm: 'products.read' }),
         get: (id: string) => run(() => { const p = db.products.find(x => x.id === id); if (!p) throw notFound('Producto'); return { product: p, inventory: db.inventory.filter(i => p.variants.some(v => v.id === i.variantId)), hasHistory: db.orders.some(o => o.lines.some(l => l.productId === id)) } }, { perm: 'products.read' }),
@@ -228,6 +263,7 @@ export function createMockServices(deps: MockServiceDeps) {
           const idx = db.products.findIndex(p => p.id === product.id)
           if (idx >= 0) db.products[idx] = product
           else db.products.unshift({ ...product, createdAt: deps.clock.nowIso() })
+          db.collections.forEach(c => { c.productIds = product.collectionIds.includes(c.id) ? [...new Set([...c.productIds, product.id])] : c.productIds.filter(x => x !== product.id) })
           for (const v of product.variants) if (!db.inventory.some(i => i.variantId === v.id)) {
             db.inventory.push({ variantId: v.id, locationId: 'loc_main', onHand: 0, reserved: 0 })
             const qty = Math.max(0, Math.floor(initialStock[v.id] ?? 0))
@@ -288,14 +324,12 @@ export function createMockServices(deps: MockServiceDeps) {
       orders: {
         list: (q: ListQuery) => run(() => {
           expireReservations(ctx())
-          const tab = q.filters?.tab
-          const inTab = (o: Order) => !tab || (tab === 'pending' ? o.status === 'pending' : tab === 'paid' ? o.paymentStatus === 'succeeded' : tab === 'processing' ? o.status === 'processing' && o.fulfillmentStatus !== 'shipped' : tab === 'shipped' ? ['shipped', 'delivered'].includes(o.fulfillmentStatus) : tab === 'cancelled' ? o.status === 'cancelled' : true)
-          return paginate(db.orders.filter(o => matches(`${o.orderNumber} ${o.contact.name}`, q.search) && inTab(o)).map(o => ({ ...o, contact: { ...o.contact, email: maskEmail(o.contact.email) } })), q)
+          return paginate(db.orders.filter(o => matches(`${o.orderNumber} ${o.contact.name}`, q.search) && orderInTab(o, q.filters?.tab)).map(o => ({ ...o, contact: { ...o.contact, email: maskEmail(o.contact.email) } })), q)
         }, { perm: 'orders.read' }),
         get: (id: string) => run(() => { expireReservations(ctx()); const o = db.orders.find(x => x.id === id); if (!o) throw notFound('Pedido'); return { order: o, attempts: paymentAttemptsForOrder(ctx(), id), customer: db.customers.find(c => c.id === o.customerId) } }, { perm: 'orders.read' }),
         transition: (id: string, action: OrderAction, reason?: string) => run(() => transitionOrder(ctx(), id, action, reason), { perm: 'orders.fulfill', mutate: true }),
         addNote: (id: string, text: string) => run(() => addOrderNote(ctx(), id, text), { perm: 'orders.fulfill', mutate: true }),
-        exportAll: () => run(() => { if (!capabilities().resolved['orders.export']) throw new AppError('FORBIDDEN', 'Exportación no habilitada en este perfil.'); appendAudit(ctx(), 'orders.exported', 'csv sintético'); return db.orders.map(o => ({ orderNumber: o.orderNumber, status: o.status, paymentStatus: o.paymentStatus, fulfillmentStatus: o.fulfillmentStatus, totalMinor: o.totalMinor, createdAt: o.createdAt })) }, { perm: 'orders.export', mutate: true }),
+        exportAll: (q: ListQuery = {}) => run(() => { if (!capabilities().resolved['orders.export']) throw new AppError('FORBIDDEN', 'Exportación no habilitada en este perfil.'); appendAudit(ctx(), 'orders.exported', 'csv sintético'); return db.orders.filter(o => matches(`${o.orderNumber} ${o.contact.name}`, q.search) && orderInTab(o, q.filters?.tab)).map(o => ({ orderNumber: o.orderNumber, buyer: o.contact.name, status: o.status, paymentStatus: o.paymentStatus, fulfillmentStatus: o.fulfillmentStatus, totalMinor: o.totalMinor, createdAt: o.createdAt })) }, { perm: 'orders.export', mutate: true }),
       },
       payments: {
         list: (q: ListQuery) => run(() => paginate([...db.payments].reverse().filter(p => matches(`${p.orderNumber} ${p.providerRef ?? ''}`, q.search) && (!q.filters?.status || p.status === q.filters.status)), q), { perm: 'payments.read' }),
@@ -303,7 +337,7 @@ export function createMockServices(deps: MockServiceDeps) {
       },
       inventory: {
         positions: (q: ListQuery) => run(() => paginate(db.products.filter(p => p.status !== 'archived').flatMap(p => p.variants.map(v => ({ product: { id: p.id, name: p.name, threshold: p.lowStockThreshold }, variant: v, position: db.inventory.find(i => i.variantId === v.id)! }))).filter(r => r.position && matches(`${r.product.name} ${r.variant.sku}`, q.search) && (!q.filters?.level || (q.filters.level === 'out' ? available(r.position) <= 0 : available(r.position) <= r.product.threshold))), q), { perm: 'inventory.read' }),
-        movements: (q: ListQuery) => run(() => paginate(db.movements.filter(m => matches(`${m.variantId} ${m.orderId ?? ''} ${m.reason}`, q.search) && (!q.filters?.reason || m.reason === q.filters.reason)).map(m => ({ ...m, sku: db.products.flatMap(p => p.variants).find(v => v.id === m.variantId)?.sku ?? m.variantId, orderNumber: db.orders.find(o => o.id === m.orderId)?.orderNumber })), q), { perm: 'inventory.read' }),
+        movements: (q: ListQuery) => run(() => paginate(db.movements.filter(m => !q.filters?.reason || m.reason === q.filters.reason).map(m => ({ ...m, sku: db.products.flatMap(p => p.variants).find(v => v.id === m.variantId)?.sku ?? m.variantId, orderNumber: db.orders.find(o => o.id === m.orderId)?.orderNumber })).filter(m => matches(`${m.sku} ${m.orderNumber ?? ''} ${m.reason} ${m.note ?? ''}`, q.search)), q), { perm: 'inventory.read' }),
         adjust: (variantId: string, delta: number, reason: 'adjustment_in' | 'adjustment_out' | 'correction', note: string) => run(() => {
           if (note.trim().length < 3) throw new AppError('VALIDATION', undefined, { note: 'Indica el motivo del ajuste' })
           moveStock(ctx(), variantId, 'adjust', delta, { reason, note: note.trim() }); appendAudit(ctx(), 'inventory.adjusted', variantId)
@@ -317,6 +351,13 @@ export function createMockServices(deps: MockServiceDeps) {
       promotions: {
         list: () => run(() => db.promotions, { perm: 'promotions.read' }),
         get: (id: string) => run(() => { const p = db.promotions.find(x => x.id === id); if (!p) throw notFound('Promoción'); return p }, { perm: 'promotions.read' }),
+        duplicateDraft: (id: string) => run(() => {
+          const p = db.promotions.find(x => x.id === id); if (!p) throw notFound('Promoción')
+          const nid = deps.ids.next('promo'); const suffix = nid.slice(-4).toUpperCase()
+          const copy: Promotion = { ...structuredClone(p), id: nid, name: `${p.name} (copia)`, code: p.code ? `${p.code}-${suffix}`.slice(0, 24) : undefined, status: 'draft', usageCount: 0 }
+          db.promotions.unshift(copy); appendAudit(ctx(), 'promotion.duplicated', copy.name); return copy
+        }, { perm: 'promotions.write', mutate: true }),
+        setStatus: (id: string, status: 'active' | 'disabled') => run(() => { const p = db.promotions.find(x => x.id === id); if (!p) throw notFound('Promoción'); p.status = status; appendAudit(ctx(), `promotion.${status}`, p.name); return p }, { perm: 'promotions.write', mutate: true }),
         save: (p: Promotion) => run(() => {
           const parsed = promotionSchema.safeParse({ ...p, code: p.automatic ? undefined : p.code })
           const errors: Record<string, string> = parsed.success ? {} : Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0]), i.message]))
@@ -355,6 +396,14 @@ export function createMockServices(deps: MockServiceDeps) {
       notifications: {
         templates: () => run(() => db.templates, { perm: 'notifications.read' }),
         saveTemplate: (t: NotificationTemplate) => run(() => { const err = validateTemplate(t.subject) ?? validateTemplate(t.body); if (err) throw new AppError('VALIDATION', err); const i = db.templates.findIndex(x => x.id === t.id); if (i < 0) throw notFound('Plantilla'); db.templates[i] = { ...t, updatedAt: deps.clock.nowIso() }; appendAudit(ctx(), 'template.saved', t.type); return db.templates[i] }, { perm: 'notifications.write', mutate: true }),
+        simulateSend: (templateId: string) => run(() => {
+          const tpl = db.templates.find(t => t.id === templateId); if (!tpl) throw notFound('Plantilla')
+          if (!tpl.enabled) throw new AppError('CONFLICT', 'Activa la plantilla antes de simular un envío.')
+          const order = db.orders[0]; if (!order) throw new AppError('CONFLICT', 'Necesitas al menos un pedido demo para simular el envío.')
+          enqueueNotification(ctx(), tpl.type, order, `test:${tpl.id}:${deps.ids.next('t')}`)
+          appendAudit(ctx(), 'template.test_sent', tpl.type)
+          return db.notificationLogs[0]
+        }, { perm: 'notifications.write', mutate: true }),
         logs: (q: ListQuery) => run(() => paginate(db.notificationLogs.filter(l => matches(`${l.orderNumber ?? ''} ${l.subject}`, q.search) && (!q.filters?.status || l.status === q.filters.status)), q), { perm: 'notifications.read' }),
       },
       analytics: (range: DateRange) => run(() => aggregate(db.orders, db.payments, range), { perm: 'analytics.read' }),
@@ -364,8 +413,11 @@ export function createMockServices(deps: MockServiceDeps) {
           if ((seo.title?.length ?? 0) > 70 || (seo.description?.length ?? 0) > 200) throw new AppError('VALIDATION', 'Título máx. 70 y descripción máx. 200 caracteres.')
           const target: { seo: SeoMetadata; slug?: string } | undefined = kind === 'product' ? db.products.find(p => p.id === id) : kind === 'category' ? db.categories.find(c => c.id === id) : kind === 'collection' ? db.collections.find(c => c.id === id) : db.pages.find(p => p.id === id)
           if (!target) throw notFound('Entidad')
+          if (slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new AppError('VALIDATION', 'El slug solo admite minúsculas, números y guiones.')
+          const siblings: { id: string; slug?: string }[] = kind === 'product' ? db.products : kind === 'category' ? db.categories : kind === 'collection' ? db.collections : db.pages
+          if (slug && siblings.some(x => x.id !== id && x.slug === slug)) throw new AppError('VALIDATION', 'Ese slug ya está en uso por otra entidad del mismo tipo.')
           if (slug && target.slug && slug !== target.slug && kind !== 'home') {
-            const base = kind === 'product' ? '/producto/' : kind === 'category' ? '/categorias/' : kind === 'collection' ? '/colecciones/' : '/paginas/'
+            const base = kind === 'product' ? '/producto/' : kind === 'category' ? '/categorias/' : kind === 'collection' ? '/colecciones/' : (target as { kind?: string }).kind === 'legal' ? '/legal/' : '/paginas/'
             db.redirects.unshift({ id: deps.ids.next('red'), from: base + target.slug, to: base + slug, createdAt: deps.clock.nowIso(), status: 'pending_backend' })
             target.slug = slug
           }
@@ -388,7 +440,7 @@ export function createMockServices(deps: MockServiceDeps) {
           const i = db.roles.findIndex(x => x.id === r.id); if (i >= 0) db.roles[i] = r; else db.roles.push(r)
           appendAudit(ctx(), 'role.saved', r.name); return r
         }, { perm: 'security.roles.write', mutate: true }),
-        audit: (q: ListQuery) => run(() => paginate(db.audit.filter(a => matches(`${a.action} ${a.actorName} ${a.subjectRef}`, q.search) && (!q.filters?.result || a.result === q.filters.result)), q), { perm: 'audit.read' }),
+        audit: (q: ListQuery) => run(() => ({ ...paginate(db.audit.filter(a => matches(`${a.action} ${a.subjectRef}`, q.search) && (!q.filters?.result || a.result === q.filters.result) && (!q.filters?.actor || a.actorId === q.filters.actor) && (!q.filters?.entity || a.action.startsWith(`${q.filters.entity}.`) || a.action.includes(`:${q.filters.entity}`))), q), actors: [...new Map(db.audit.map(a => [a.actorId, a.actorName])).entries()].map(([value, label]) => ({ value, label })) }), { perm: 'audit.read' }),
         privacyRequests: () => run(() => db.privacyRequests, { perm: 'privacy.manage' }),
         updatePrivacyRequest: (id: string, status: PrivacyRequestStatus, note: string) => run(() => {
           const r = db.privacyRequests.find(x => x.id === id); if (!r) throw notFound('Solicitud')
@@ -396,7 +448,6 @@ export function createMockServices(deps: MockServiceDeps) {
           r.status = status; r.history.push({ at: deps.clock.nowIso(), status, note: note.trim() }); appendAudit(ctx(), `privacy.${status}`, r.id); return r
         }, { perm: 'privacy.manage', mutate: true }),
       },
-      orderFor: (id: string): Order | undefined => db.orders.find(o => o.id === id),
     },
   }
 

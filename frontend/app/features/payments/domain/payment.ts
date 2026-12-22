@@ -23,7 +23,7 @@ export interface PaymentAttempt {
 }
 
 export const isFinalPaymentStatus = (s: PaymentStatus) => ['succeeded', 'failed', 'expired', 'cancelled'].includes(s)
-export const canRetryPayment = (attempts: PaymentAttempt[]) => {
+export const canRetryPayment = (attempts: Pick<PaymentAttempt, 'status'>[]) => {
   if (attempts.some(a => a.status === 'succeeded')) return false
   const last = attempts[attempts.length - 1]
   return !last || ['failed', 'expired', 'cancelled'].includes(last.status)

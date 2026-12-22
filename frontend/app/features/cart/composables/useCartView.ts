@@ -16,6 +16,8 @@ export function useCartView() {
       label: snap?.variant ? variantLabel(snap.variant) : '',
       unitMinor: snap?.variant?.priceMinor ?? 0,
       available: snap?.available ?? 0,
+      previousUnitMinor: l.seenPriceMinor,
+      priceChanged: !unavailable && l.seenPriceMinor !== undefined && !!snap?.variant && l.seenPriceMinor !== snap.variant.priceMinor,
       insufficient: !unavailable && (snap?.available ?? 0) < l.quantity,
       assetId: snap?.variant?.assetId ?? snap?.product?.assetIds[0],
       slug: snap?.product?.slug,
@@ -23,5 +25,7 @@ export function useCartView() {
   }))
   const estimatedSubtotal = computed(() => rows.value.filter(r => !r.unavailable).reduce((a, r) => a + r.unitMinor * r.quantity, 0))
   const hasIssues = computed(() => rows.value.some(r => r.unavailable || r.insufficient))
-  return { cart, rows, estimatedSubtotal, hasIssues, pending: res.pending, error: res.error, refresh: res.refresh }
+  const priceChanges = computed(() => rows.value.filter(r => r.priceChanged))
+  const acceptPrices = () => cart.acceptPrices(Object.fromEntries(priceChanges.value.map(r => [r.variantId, r.unitMinor])))
+  return { cart, rows, estimatedSubtotal, hasIssues, priceChanges, acceptPrices, pending: res.pending, error: res.error, refresh: res.refresh }
 }

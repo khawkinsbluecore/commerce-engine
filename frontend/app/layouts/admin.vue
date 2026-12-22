@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { navigateTo, useHead, useRoute } from '#imports'
-import { useStoreContext } from '~/composables/useCommerce'
+import { useSessionGuard, useStoreContext } from '~/composables/useCommerce'
 import { Menu, LogOut } from 'lucide-vue-next'
 import { useSessionStore } from '~/stores/session'
 const session = useSessionStore()
+useSessionGuard()
 const { config, profileLabel } = useStoreContext()
 const mobileNav = ref(false)
 const route = useRoute()

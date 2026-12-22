@@ -34,7 +34,9 @@ export const useCartStore = defineStore('cart', () => {
     browserStorage().write(storageKey(), JSON.stringify({ schemaVersion: 1, tenantId, storeId, version: version.value, lines: lines.value, couponCode: couponCode.value, updatedAt: $commerce.clock.nowIso() }))
   }
 
-  function add(variantId: string, quantity: number) { lines.value = addLine(lines.value, variantId, quantity); persist() }
+  function add(variantId: string, quantity: number, priceMinor?: number) { lines.value = addLine(lines.value, variantId, quantity, priceMinor); persist() }
+  const quantityOf = (variantId: string) => lines.value.find(l => l.variantId === variantId)?.quantity ?? 0
+  function acceptPrices(prices: Record<string, number>) { lines.value = lines.value.map(l => (prices[l.variantId] !== undefined ? { ...l, seenPriceMinor: prices[l.variantId] } : l)); persist() }
   function setQuantity(variantId: string, quantity: number) { lines.value = setLineQuantity(lines.value, variantId, quantity); persist() }
   function remove(variantId: string) { lines.value = lines.value.filter(l => l.variantId !== variantId); persist() }
   function setCoupon(code?: string) { couponCode.value = code?.trim().toUpperCase() || undefined; persist() }
@@ -52,5 +54,5 @@ export const useCartStore = defineStore('cart', () => {
     persist()
   }
 
-  return { lines, couponCode, version, hydrated, drawerOpen, recoveredFromCorruption, count, hydrate, add, setQuantity, remove, setCoupon, clear, reconcilePurchased }
+  return { lines, couponCode, version, hydrated, drawerOpen, recoveredFromCorruption, count, hydrate, add, quantityOf, acceptPrices, setQuantity, remove, setCoupon, clear, reconcilePurchased }
 })

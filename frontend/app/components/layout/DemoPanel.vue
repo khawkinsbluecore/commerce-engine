@@ -10,6 +10,9 @@ const s = reactive({ ...services.demo.scenario })
 const confirmReset = ref(false)
 watch(s, v => { Object.assign(services.demo.scenario, v); refreshNuxtData() })
 function advance() { services.demo.advanceClock(20); toast.push('Reloj demo adelantado 20 minutos: reservas y cotizaciones vencidas se procesan.', 'info') }
+const firstLine = computed(() => cart.lines[0]?.variantId)
+function exhaust() { if (!firstLine.value) return; services.demo.exhaustVariant(firstLine.value); toast.push('El primer artículo del carrito quedó sin stock.', 'info') }
+function bump() { if (!firstLine.value) return; services.demo.bumpPrice(firstLine.value); toast.push('El precio del primer artículo del carrito subió 10 %.', 'info') }
 function reset() { services.demo.reset(); cart.clear(); session.logout(); window.location.assign('/') }
 </script>
 
@@ -25,6 +28,12 @@ function reset() { services.demo.reset(); cart.clear(); session.logout(); window
         <CheckboxField v-model="s.emptyCatalog" label="Catálogo vacío (dataset sin productos)" testid="scenario-empty-catalog" />
       </fieldset>
       <SelectField :model-value="String(s.latencyMs)" label="Latencia artificial" :options="[{ value: '0', label: 'Sin latencia' }, { value: '250', label: '250 ms' }, { value: '1500', label: '1,5 s (lenta)' }]" testid="scenario-latency" @update:model-value="v => (s.latencyMs = Number(v))" />
+      <div class="space-y-2">
+        <p class="font-semibold">Carrito</p>
+        <p v-if="!firstLine" class="text-xs text-slate-600">Agrega un producto al carrito para usar estos escenarios.</p>
+        <AppButton variant="secondary" block :disabled="!firstLine" data-testid="scenario-stock-out" @click="exhaust">Agotar stock del primer artículo</AppButton>
+        <AppButton variant="secondary" block :disabled="!firstLine" data-testid="scenario-price-change" @click="bump">Subir precio del primer artículo (+10 %)</AppButton>
+      </div>
       <div class="space-y-2">
         <p class="font-semibold">Tiempo y sesión</p>
         <p class="text-xs text-slate-600">Desfase del reloj: {{ (services.clock as any).offsetMinutes?.() ?? 0 }} min</p>

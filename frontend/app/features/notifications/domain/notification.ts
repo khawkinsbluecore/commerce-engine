@@ -16,6 +16,7 @@ export interface NotificationLog {
   channel: 'email'
   orderId?: string
   orderNumber?: string
+  body?: string
   recipientMasked: string
   subject: string
   status: NotificationStatus

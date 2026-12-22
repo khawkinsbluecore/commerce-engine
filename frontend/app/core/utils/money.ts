@@ -47,9 +47,9 @@ export function allocate(total: Minor, weights: Minor[]): Minor[] {
   const sum = sumMinor(weights)
   if (sum === 0 || total === 0) return weights.map(() => 0)
   const parts = weights.map(w => Math.floor((total * w) / sum))
-  const remainder = total - sumMinor(parts)
-  let lastIndex = -1
-  weights.forEach((w, i) => { if (w > 0) lastIndex = i })
-  if (lastIndex >= 0) parts[lastIndex] = (parts[lastIndex] ?? 0) + remainder
+  let remainder = Math.min(total, sum) - sumMinor(parts)
+  for (let i = weights.length - 1; remainder > 0 && i >= 0; i = i === 0 ? weights.length - 1 : i - 1) {
+    if ((parts[i] ?? 0) < (weights[i] ?? 0)) { parts[i] = (parts[i] ?? 0) + 1; remainder -= 1 }
+  }
   return parts
 }

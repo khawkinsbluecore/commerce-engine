@@ -35,7 +35,7 @@ export { setInterval } from '#app/compat/interval';
 export { definePageMeta, PageMeta } from '#app/composables/pages';
 export { defineLazyHydrationComponent } from '#app/composables/lazy-hydration';
 export { useToast, useAppError } from '../app/composables/useAppError';
-export { useCommerce, useStoreContext, useCapabilities, usePermissions, useBrandHead, useResource, useAssets } from '../app/composables/useCommerce';
+export { useCommerce, useStoreContext, useCapabilities, usePermissions, useBrandHead, useResource, useAssets, useSessionGuard, orNull, lookupError, useUnsavedGuard } from '../app/composables/useCommerce';
 export { useCartStore } from '../app/stores/cart';
 export { useSessionStore } from '../app/stores/session';
 export { defineStore, acceptHMRUpdate, usePinia, storeToRefs } from '../node_modules/@pinia/nuxt/dist/runtime/composables';

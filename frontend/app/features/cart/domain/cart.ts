@@ -8,7 +8,7 @@ export const persistedCartSchema = z.object({
   tenantId: z.string().min(1),
   storeId: z.string().min(1),
   version: z.number().int().min(0),
-  lines: z.array(z.object({ variantId: z.string().min(1).max(64), quantity: quantitySchema })).max(50),
+  lines: z.array(z.object({ variantId: z.string().min(1).max(64), quantity: quantitySchema, seenPriceMinor: z.number().int().min(0).optional() })).max(50),
   couponCode: z.string().max(24).regex(/^[A-Za-z0-9_-]*$/).optional(),
   updatedAt: z.string(),
 })
@@ -18,11 +18,12 @@ export type CartLine = PersistedCart['lines'][number]
 export const cartStorageKey = (tenantId: string, storeId: string) => `cartref:cart:v1:${tenantId}:${storeId}`
 
 /** Adding the same variant sums quantities, capped at the max. */
-export function addLine(lines: CartLine[], variantId: string, quantity: number): CartLine[] {
+export function addLine(lines: CartLine[], variantId: string, quantity: number, seenPriceMinor?: number): CartLine[] {
   quantitySchema.parse(quantity)
   const existing = lines.find(l => l.variantId === variantId)
-  if (!existing) return [...lines, { variantId, quantity }]
-  return lines.map(l => (l.variantId === variantId ? { ...l, quantity: Math.min(MAX_LINE_QUANTITY, l.quantity + quantity) } : l))
+  if (!existing) return [...lines, { variantId, quantity, seenPriceMinor }]
+  quantitySchema.parse(existing.quantity + quantity)
+  return lines.map(l => (l.variantId === variantId ? { ...l, quantity: l.quantity + quantity, seenPriceMinor: seenPriceMinor ?? l.seenPriceMinor } : l))
 }
 
 export function setLineQuantity(lines: CartLine[], variantId: string, quantity: number): CartLine[] {

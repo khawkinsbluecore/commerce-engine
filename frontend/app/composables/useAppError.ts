@@ -1,6 +1,6 @@
 import { AppError, ERROR_MESSAGES, toAppError } from '~/core/errors/app-error'
 
-interface Toast { id: number; tone: 'success' | 'error' | 'info'; message: string }
+interface Toast { id: number; tone: 'success' | 'error' | 'info' | 'warning'; message: string }
 
 export function useToast() {
   const toasts = useState<Toast[]>('toasts', () => [])

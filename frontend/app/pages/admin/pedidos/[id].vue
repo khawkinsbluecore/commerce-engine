@@ -22,7 +22,8 @@ async function run(action: OrderAction, r?: string) {
   busy.value = true
   try { await services.admin.orders.transition(id, action, r); toast.push(`${ACTION_LABELS[action]}: hecho`, 'success'); cancelOpen.value = false } catch (e) { const f = report(e); reasonErr.value = f.reason ?? '' } finally { busy.value = false }
 }
-async function addNote() { try { await services.admin.orders.addNote(id, note.value); note.value = '' } catch (e) { report(e) } }
+const noting = ref(false)
+async function addNote() { if (noting.value || !note.value.trim()) return; noting.value = true; try { await services.admin.orders.addNote(id, note.value); note.value = '' } catch (e) { report(e) } finally { noting.value = false } }
 const notFound = computed(() => res.error.value && describe(res.error.value).code === 'NOT_FOUND')
 watch(notFound, v => { if (v) showError({ statusCode: 404, statusMessage: 'Pedido no encontrado' }) })
 </script>
@@ -59,7 +60,7 @@ watch(notFound, v => { if (v) showError({ statusCode: 404, statusMessage: 'Pedid
         <ol class="space-y-2 border-l border-line pl-4 text-sm" data-testid="order-timeline"><li v-for="(e, i) in o.events" :key="i"><span class="font-mono text-xs text-muted">{{ formatDateTime(e.at) }}</span> · {{ e.message }} <span class="text-xs text-muted">({{ e.actor }})</span></li></ol></section>
       <section class="no-print rounded-lg border border-line bg-surface p-5"><h2 class="mb-3 font-semibold">Notas internas</h2>
         <p v-for="(n, i) in o.notes" :key="i" class="text-sm"><span class="text-xs text-muted">{{ formatDateTime(n.at) }} · {{ n.author }}:</span> {{ n.text }}</p>
-        <form v-if="can('orders.fulfill')" class="mt-3 flex items-end gap-2" @submit.prevent="addNote"><TextField v-model="note" class="flex-1" label="Nueva nota operativa" :maxlength="500" testid="order-note-input" /><AppButton type="submit" variant="secondary" data-testid="order-note-add">Agregar</AppButton></form></section>
+        <form v-if="can('orders.fulfill')" class="mt-3 flex items-end gap-2" @submit.prevent="addNote"><TextField v-model="note" class="flex-1" label="Nueva nota operativa" :maxlength="500" testid="order-note-input" /><AppButton type="submit" variant="secondary" :disabled="noting" data-testid="order-note-add">Agregar</AppButton></form></section>
       <AppDialog v-model:open="cancelOpen" title="Cancelar pedido pendiente">
         <p class="mb-3 text-sm">Se liberará la reserva de stock y se cancelarán intentos de pago abiertos.</p>
         <TextField v-model="reason" label="Motivo (obligatorio)" required :error="reasonErr" testid="order-cancel-reason" />

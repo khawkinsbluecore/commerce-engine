@@ -35,9 +35,9 @@ async function simulate(outcome: DemoPaymentOutcome) {
 watch(paid, (v) => {
   if (!v || !order.value) return
   const k = `cartref:reconciled:${orderId}`
-  if (sessionStorage.getItem(k)) return
+  if (localStorage.getItem(k)) return
   cart.reconcilePurchased(order.value.lines)
-  sessionStorage.setItem(k, '1')
+  localStorage.setItem(k, '1')
 }, { immediate: true })
 const print = () => window.print()
 </script>

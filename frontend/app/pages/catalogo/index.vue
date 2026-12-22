@@ -21,6 +21,9 @@ const { data, pending, error, refresh } = await useAsyncData(() => `${services.s
   ...(has('catalog.advancedFilters') ? { minMinor: parseMoneyInput(q.value.min) ?? undefined, maxMinor: parseMoneyInput(q.value.max) ?? undefined, inStock: q.value.inStock || undefined } : {}),
 }), { watch: [q] })
 const searchText = ref(q.value.search)
+const filtersOpen = ref(false)
+const activeFilters = computed(() => [q.value.categoryId, q.value.collectionId, q.value.sort, q.value.min, q.value.max, q.value.inStock].filter(Boolean).length)
+watch(() => route.query.q, v => { const next = typeof v === 'string' ? v.slice(0, 60) : ''; if (next !== searchText.value) searchText.value = next })
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(searchText, v => { clearTimeout(timer); timer = setTimeout(() => setQuery({ q: v || undefined, pagina: undefined }), 350) })
 function setQuery(patch: Record<string, string | undefined>) { router.push({ query: { ...route.query, ...patch } }) }
@@ -35,6 +38,8 @@ useHead({ link: [{ rel: 'canonical', href: config.value.canonicalOrigin + '/cata
     <div class="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
       <aside class="space-y-5" aria-label="Filtros del catálogo">
         <TextField v-model="searchText" label="Buscar por nombre o SKU" type="search" inputmode="search" testid="catalog-search" />
+        <button type="button" class="flex min-h-11 w-full items-center justify-between rounded-brand border border-line bg-surface px-4 text-sm font-medium lg:hidden" :aria-expanded="filtersOpen" aria-controls="catalog-filters" data-testid="catalog-filters-toggle" @click="filtersOpen = !filtersOpen">Filtros y orden{{ activeFilters ? ` (${activeFilters})` : '' }}<span aria-hidden="true">{{ filtersOpen ? '−' : '+' }}</span></button>
+        <div id="catalog-filters" :class="['space-y-5', filtersOpen ? '' : 'hidden lg:block']">
         <SelectField :model-value="q.categoryId" label="Categoría" placeholder="Todas" :options="(nav?.categories ?? []).map(c => ({ value: c.id, label: c.name }))" testid="catalog-filter-category" @update:model-value="v => setQuery({ categoria: v || undefined, pagina: undefined })" />
         <SelectField :model-value="q.collectionId" label="Colección" placeholder="Todas" :options="(nav?.collections ?? []).map(c => ({ value: c.id, label: c.name }))" testid="catalog-filter-collection" @update:model-value="v => setQuery({ coleccion: v || undefined, pagina: undefined })" />
         <SelectField :model-value="q.sort" label="Ordenar" placeholder="Destacados" :options="[{ value: 'price_asc', label: 'Precio: menor a mayor' }, { value: 'price_desc', label: 'Precio: mayor a menor' }, { value: 'name', label: 'Nombre A–Z' }]" testid="catalog-sort-select" @update:model-value="v => setQuery({ orden: v || undefined })" />
@@ -46,6 +51,7 @@ useHead({ link: [{ rel: 'canonical', href: config.value.canonicalOrigin + '/cata
           </div>
           <CheckboxField :model-value="q.inStock" label="Solo disponibles" testid="catalog-filter-instock" @update:model-value="v => setQuery({ disponible: v ? '1' : undefined, pagina: undefined })" />
         </fieldset>
+        </div>
       </aside>
       <section aria-live="polite" data-testid="catalog-products-container">
         <AsyncView :pending="pending && !data" :error="error" :empty="!!data && !data.items.length" empty-title="No encontramos productos" empty-text="Prueba con otros filtros o términos." @retry="refresh">

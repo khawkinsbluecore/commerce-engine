@@ -12,15 +12,19 @@ const valueText = ref('10')
 const minText = ref('0')
 const limitText = ref('')
 const errors = ref<Record<string, string>>({})
-const day = (iso: string) => iso.slice(0, 10)
+const guard = useUnsavedGuard(() => [p.value, valueText.value, minText.value, limitText.value])
+const day = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3_600_000).toISOString().slice(0, 10)
+const products = useResource(() => services.admin.products.list({ pageSize: 50 }))
+const scopeType = computed({ get: () => p.value?.scope.type ?? 'all', set: (t: 'all' | 'categories' | 'products') => { if (p.value) p.value.scope = t === 'all' ? { type: 'all' } : { type: t, ids: [] } } })
 onMounted(async () => {
   if (props.promotionId) { try { p.value = await services.admin.promotions.get(props.promotionId) } catch (e) { report(e); return } }
   else { const now = services.clock.now(); p.value = { id: `promo_${Date.now().toString(36)}`, name: '', code: '', automatic: false, mode: 'percentage', value: 10, scope: { type: 'all' }, minimumMinor: 0, startAt: now.toISOString(), endAt: new Date(now.getTime() + 30 * 86_400_000).toISOString(), usageCount: 0, status: 'draft', combinable: false } }
   valueText.value = p.value!.mode === 'fixed' ? toMoneyInput(p.value!.value) : String(p.value!.value)
   minText.value = toMoneyInput(p.value!.minimumMinor)
   limitText.value = p.value!.usageLimit ? String(p.value!.usageLimit) : ''
+  guard.arm()
 })
-const scopeIds = computed({ get: () => (p.value && p.value.scope.type !== 'all' ? p.value.scope.ids : []), set: ids => { if (p.value) p.value.scope = ids.length ? { type: 'categories', ids } : { type: 'all' } } })
+const scopeIds = computed({ get: () => (p.value && p.value.scope.type !== 'all' ? p.value.scope.ids : []), set: ids => { if (p.value && p.value.scope.type !== 'all') p.value.scope = { type: p.value.scope.type, ids } } })
 function build(): Promotion | null {
   if (!p.value) return null
   const value = p.value.mode === 'fixed' ? parseMoneyInput(valueText.value) : Number(valueText.value)
@@ -28,8 +32,8 @@ function build(): Promotion | null {
   if (value === null || !Number.isInteger(value) || min === null) { errors.value = { value: 'Valor o mínimo inválido' }; return null }
   return { ...p.value, value, minimumMinor: min, usageLimit: limitText.value ? Number(limitText.value) : undefined }
 }
-const preview = computed(() => { const b = build(); return b ? evaluatePromotion({ ...b, status: 'active' }, [{ variantId: 'x', productId: 'x', categoryIds: scopeIds.value.slice(0, 1), lineSubtotalMinor: 5000 }], new Date(b.startAt)) : null })
-async function save() { const b = build(); if (!b) return; errors.value = {}; try { await services.admin.promotions.save(b); toast.push('Promoción guardada', 'success'); navigateTo('/admin/promociones') } catch (e) { errors.value = report(e) } }
+const preview = computed(() => { const b = build(); return b ? evaluatePromotion({ ...b, status: 'active' }, [{ variantId: 'x', productId: scopeType.value === 'products' ? scopeIds.value[0] ?? 'x' : 'x', categoryIds: scopeType.value === 'categories' ? scopeIds.value.slice(0, 1) : [], lineSubtotalMinor: 5000 }], new Date(b.startAt)) : null })
+async function save() { const b = build(); if (!b) return; errors.value = {}; try { await services.admin.promotions.save(b); guard.markSaved(); toast.push('Promoción guardada', 'success'); navigateTo('/admin/promociones') } catch (e) { errors.value = report(e) } }
 </script>
 
 <template>
@@ -47,8 +51,10 @@ async function save() { const b = build(); if (!b) return; errors.value = {}; tr
       <TextField v-if="has('promotions.advancedRules')" v-model="limitText" label="Límite de usos (opcional)" inputmode="numeric" />
       <SelectField v-model="p.status" label="Estado" :options="[{ value: 'draft', label: 'Borrador' }, { value: 'active', label: 'Activa' }, { value: 'disabled', label: 'Desactivada' }]" testid="promotion-status" />
     </div>
-    <fieldset v-if="has('promotions.advancedRules')" class="rounded-lg border border-line bg-surface p-5"><legend class="px-1 text-sm font-semibold">Ámbito: categorías (vacío = toda la tienda)</legend>
-      <CheckboxField v-for="c in cats.data.value" :key="c.id" :model-value="scopeIds.includes(c.id)" :label="c.name" @update:model-value="v => (scopeIds = v ? [...scopeIds, c.id] : scopeIds.filter(x => x !== c.id))" />
+    <fieldset v-if="has('promotions.advancedRules')" class="space-y-3 rounded-lg border border-line bg-surface p-5"><legend class="px-1 text-sm font-semibold">Ámbito</legend>
+      <SelectField v-model="scopeType" label="Aplica a" class="max-w-xs" :options="[{ value: 'all', label: 'Toda la tienda' }, { value: 'categories', label: 'Categorías seleccionadas' }, { value: 'products', label: 'Productos seleccionados' }]" testid="promotion-scope-type" />
+      <template v-if="scopeType === 'products'"><CheckboxField v-for="x in products.data.value?.items.filter(x => x.status !== 'archived')" :key="x.id" :model-value="scopeIds.includes(x.id)" :label="x.name" :testid="`promotion-scope-product-${x.slug}`" @update:model-value="v => (scopeIds = v ? [...scopeIds, x.id] : scopeIds.filter(y => y !== x.id))" /></template>
+      <template v-else-if="scopeType === 'categories'"><CheckboxField v-for="c in cats.data.value" :key="c.id" :model-value="scopeIds.includes(c.id)" :label="c.name" @update:model-value="v => (scopeIds = v ? [...scopeIds, c.id] : scopeIds.filter(x => x !== c.id))" /></template>
       <p v-if="errors.scope" class="text-xs text-danger">{{ errors.scope }}</p></fieldset>
     <InlineAlert v-if="preview" tone="info" title="Vista previa con caso sintético ($50.00 elegible)" testid="promotion-preview">{{ preview.reason === 'ok' ? `Descuento: ${formatMoney(preview.discountMinor)}` : ELIGIBILITY_MESSAGES[preview.reason] }}</InlineAlert>
   </form>

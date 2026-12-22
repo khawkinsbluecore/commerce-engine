@@ -31,7 +31,7 @@ onMounted(async () => {
   }
   optionsText.value = form.value!.options.map(o => ({ name: o.name, values: o.values.join(', ') }))
   form.value!.variants.forEach(v => { prices.value[v.id] = toMoneyInput(v.priceMinor) })
-  watch(form, () => { dirty.value = true }, { deep: true })
+  watch([form, prices, stock, optionsText], () => { dirty.value = true }, { deep: true })
 })
 function regenerate() {
   if (!form.value) return
@@ -40,8 +40,15 @@ function regenerate() {
     const combos = generateCombinations(options)
     const p = form.value
     const existing = new Map(p.variants.map(v => [comboKey(v.optionValues), v]))
+    const oldCombos = p.options.length ? generateCombinations(p.options) : [{}]
+    const newKeys = new Set(combos.map(comboKey))
+    const used = new Set<string>()
+    const renamed = (i: number) => { if (oldCombos.length !== combos.length) return undefined; const old = existing.get(comboKey(oldCombos[i] ?? {})); return old && !used.has(old.id) && !newKeys.has(comboKey(old.optionValues)) ? old : undefined }
+    const previous = p.variants
     p.options = options
-    p.variants = combos.map((c, i) => existing.get(comboKey(c)) ?? { id: `${p.id}-g${Date.now().toString(36)}${i}`, productId: p.id, sku: normalizeSku(`${(p.slug || 'SKU').slice(0, 6)}-${Object.values(c).map(v => slugify(v).replace(/-/g, '').slice(0, 4)).join('-')}`), optionValues: c, priceMinor: p.variants[0]?.priceMinor ?? 0, active: true, inventoryPolicy: 'deny' as const })
+    p.variants = combos.map((c, i) => { const hit = existing.get(comboKey(c)) ?? renamed(i); if (hit) { used.add(hit.id); return { ...hit, optionValues: c } } return { id: `${p.id}-g${Date.now().toString(36)}${i}`, productId: p.id, sku: normalizeSku(`${(p.slug || 'SKU').slice(0, 6)}-${Object.values(c).map(v => slugify(v).replace(/-/g, '').slice(0, 4)).join('-')}`), optionValues: c, priceMinor: previous[0]?.priceMinor ?? 0, active: true, inventoryPolicy: 'deny' as const } })
+    const withStock = previous.filter(v => !used.has(v.id) && (inventory.value.find(x => x.variantId === v.id)?.onHand ?? 0) > 0)
+    if (withStock.length) { p.variants.push(...withStock.map(v => ({ ...v, active: false, optionValues: { ...v.optionValues, Estado: 'Retirada' } }))); toast.push(`${withStock.length} variante(s) con stock se conservaron desactivadas para no perder el inventario.`, 'warning') }
     p.variants.forEach(v => { prices.value[v.id] ??= toMoneyInput(v.priceMinor) })
     errors.value = {}
   } catch (e) { errors.value = { options: (e as Error).message } }

@@ -17,6 +17,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     storage: import.meta.client ? browserStorage('local') : undefined,
     onChange: () => { revision.value += 1 },
   })
+  if (import.meta.client) window.addEventListener('storage', (e) => { if (e.key === services.demo.storageKey()) services.demo.reloadFromStorage() })
   if (import.meta.client && services.restoredFromStorage) nuxtApp.hook('app:suspense:resolve', () => { refreshNuxtData() })
   return { provide: { commerce: services, commerceRevision: revision } }
 })

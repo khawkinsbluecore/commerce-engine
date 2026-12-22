@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_LINE_QUANTITY } from '~/features/cart/domain/cart'
 import { formatMoney } from '~/core/utils/money'
 import { productJsonLd, breadcrumbJsonLd, safeJsonLd, canonicalUrl } from '~/features/seo/domain/seo'
 import { useCartStore } from '~/stores/cart'
@@ -9,8 +10,8 @@ const { config } = useStoreContext()
 const cart = useCartStore()
 const toast = useToast()
 const assets = useAssets()
-const { data, error } = await useAsyncData(`${services.storeId}:product:${slug}`, () => services.storefront.product(slug))
-if (error.value || !data.value) throw createError({ statusCode: 404, statusMessage: 'Producto no encontrado o no publicado', fatal: true })
+const { data, error } = await useAsyncData(`${services.storeId}:product:${slug}`, () => orNull(services.storefront.product(slug)))
+if (error.value || !data.value) throw lookupError(error.value, 'Producto')
 const product = computed(() => data.value!.product)
 const selected = ref<Record<string, string>>({})
 const activeVariants = computed(() => product.value.variants.filter(v => v.active))
@@ -22,15 +23,19 @@ const imageIndex = ref(0)
 const gallery = computed(() => [...new Set([variant.value?.assetId, ...product.value.assetIds].filter(Boolean) as string[])])
 watch(variant, () => { imageIndex.value = 0; quantity.value = 1 })
 const needsSelection = computed(() => product.value.options.length > 0 && !variant.value)
+const taxRate = computed(() => config.value.taxScheme.rates[product.value.taxCategory] ?? 0)
+const inCart = computed(() => (variant.value ? cart.quantityOf(variant.value.id) : 0))
+const maxAddable = computed(() => Math.max(0, Math.min(availableQty.value, MAX_LINE_QUANTITY) - inCart.value))
 function add() {
   if (!variant.value || availableQty.value < quantity.value) return
-  cart.add(variant.value.id, quantity.value)
+  if (quantity.value > maxAddable.value) { toast.push(maxAddable.value > 0 ? `Solo puedes agregar ${maxAddable.value} más (ya tienes ${inCart.value} en el carrito).` : `Ya tienes en el carrito el máximo disponible (${inCart.value}).`, 'warning'); return }
+  cart.add(variant.value.id, quantity.value, variant.value.priceMinor)
   cart.drawerOpen = true
   toast.push(`${product.value.name} agregado al carrito`, 'success')
 }
 const isAvailable = computed(() => Object.values(product.value.availability).some(a => a > 0))
 const crumbs = computed(() => [{ name: 'Inicio', path: '/' }, ...(data.value!.categories[0] ? [{ name: data.value!.categories[0].name, path: `/categorias/${data.value!.categories[0].slug}` }] : []), { name: product.value.name, path: `/producto/${product.value.slug}` }])
-const img = computed(() => assets.value.get(product.value.assetIds[0] ?? '')?.src)
+const img = computed(() => assets.value.get(product.value.seo.ogAssetId ?? product.value.assetIds[0] ?? '')?.src)
 useSeoMeta({ title: () => product.value.seo.title || product.value.name, description: () => product.value.seo.description || product.value.description.slice(0, 155), ogTitle: () => product.value.name, ogImage: () => img.value, ogType: 'website' })
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl(config.value.canonicalOrigin, `/producto/${product.value.slug}`) }],
@@ -54,7 +59,7 @@ useHead(() => ({
           {{ variant ? formatMoney(variant.priceMinor) : `Desde ${formatMoney(Math.min(...activeVariants.map(v => v.priceMinor)))}` }}
           <s v-if="variant?.compareAtPriceMinor" class="ml-2 text-base font-normal text-muted">{{ formatMoney(variant.compareAtPriceMinor) }}</s>
         </p>
-        <p class="mt-1 text-xs text-muted">{{ config.taxScheme.mode === 'exclusive' ? `Precio antes de impuestos · ${config.taxScheme.label}` : 'Precio final con impuestos incluidos' }}</p>
+        <p class="mt-1 text-xs text-muted" data-testid="pdp-tax-note">{{ config.taxScheme.mode === 'inclusive' ? 'Precio final con impuestos incluidos' : taxRate > 0 && variant ? `Precio final con impuesto: ${formatMoney(Math.round(variant.priceMinor * (1 + taxRate)))} (${config.taxScheme.label})` : `Precio antes de impuestos · ${config.taxScheme.label}` }}</p>
         <div v-for="o in product.options" :key="o.name" class="mt-6" data-testid="pdp-variant-selector">
           <p :id="`opt-${o.name}`" class="mb-2 text-sm font-medium text-text">{{ o.name }}: <span class="text-muted">{{ selected[o.name] ?? 'Elige una opción' }}</span></p>
           <div class="flex flex-wrap gap-2" role="radiogroup" :aria-labelledby="`opt-${o.name}`">

@@ -28,7 +28,7 @@ export function buildQuoteContext(ctx: FlowContext): QuoteContext {
   return {
     products: ctx.db.products,
     availableByVariant: new Map(ctx.db.inventory.map(p => [p.variantId, available(p)])),
-    promotions: ctx.db.promotions,
+    promotions: ctx.db.promotions.map(p => ({ ...p, usageCount: p.usageCount + ctx.db.orders.filter(o => o.promotionId === p.id && !o.promotionUsageCounted && o.status === 'pending' && o.stockReserved).length })),
     allowAutomaticPromotions: hasCapability(caps, 'promotions.advancedRules'),
     taxScheme: ctx.db.config.taxScheme,
     shippingMethods: ctx.db.shippingMethods,

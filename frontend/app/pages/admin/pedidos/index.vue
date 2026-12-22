@@ -17,7 +17,7 @@ const page = ref(1)
 const res = useResource(() => services.admin.orders.list({ search: search.value, page: page.value, filters: { tab: tab.value || undefined } }), [tab, search, page])
 const tabs: [string, string][] = [['', 'Todos'], ['pending', 'Pendientes'], ['paid', 'Pagados'], ['processing', 'Procesando'], ['shipped', 'Enviados'], ['cancelled', 'Cancelados']]
 async function exportCsv() {
-  try { const rows = await services.admin.orders.exportAll(); download('pedidos-demo.csv', toCsv([['pedido', 'estado', 'pago', 'entrega', 'total', 'creado'], ...rows.map(r => [r.orderNumber, r.status, r.paymentStatus, r.fulfillmentStatus, (r.totalMinor / 100).toFixed(2), r.createdAt])])) } catch (e) { report(e) }
+  try { const rows = await services.admin.orders.exportAll({ search: search.value || undefined, filters: { tab: tab.value || undefined } }); download('pedidos-demo.csv', toCsv([['pedido', 'comprador', 'estado', 'pago', 'entrega', 'total', 'creado'], ...rows.map(r => [r.orderNumber, r.buyer, r.status, r.paymentStatus, r.fulfillmentStatus, (r.totalMinor / 100).toFixed(2), r.createdAt])])) } catch (e) { report(e) }
 }
 </script>
 
