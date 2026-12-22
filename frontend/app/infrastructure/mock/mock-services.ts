@@ -120,6 +120,7 @@ export function createMockServices(deps: MockServiceDeps) {
         return { id: p.id, slug: p.slug, kind: p.kind, content: p.published, seo: p.seo }
       }),
       catalog: (q: ListQuery & { categoryId?: string; collectionId?: string; minMinor?: number; maxMinor?: number; inStock?: boolean }) => run(() => {
+        expireReservations(ctx())
         let items = publicProducts().map(withAvailability)
         if (q.search) items = items.filter(p => matches(`${p.name} ${p.variants.map(v => v.sku).join(' ')}`, q.search))
         if (q.categoryId) items = items.filter(p => p.categoryIds.includes(q.categoryId!))
@@ -136,6 +137,7 @@ export function createMockServices(deps: MockServiceDeps) {
       }),
       featured: (limit: number, collectionId?: string) => run(() => publicProducts().filter(p => (collectionId ? p.collectionIds.includes(collectionId) : p.featured)).slice(0, limit).map(withAvailability)),
       product: (slug: string) => run(() => {
+        expireReservations(ctx())
         const p = publicProducts().find(x => x.slug === slug)
         if (!p) throw notFound('Producto')
         const related = publicProducts().filter(x => x.id !== p.id && x.categoryIds.some(c => p.categoryIds.includes(c))).slice(0, 4).map(withAvailability)
@@ -143,12 +145,12 @@ export function createMockServices(deps: MockServiceDeps) {
       }),
       category: (slug: string) => run(() => { const c = db.categories.find(x => x.slug === slug && x.active); if (!c) throw notFound('Categoría'); return c }),
       collection: (slug: string) => run(() => { const c = db.collections.find(x => x.slug === slug && x.status === 'published'); if (!c) throw notFound('Colección'); return c }),
-      variantsSnapshot: (variantIds: string[]) => run(() => variantIds.map(id => {
+      variantsSnapshot: (variantIds: string[]) => run(() => { expireReservations(ctx()); return variantIds.map(id => {
         const product = db.products.find(p => p.variants.some(v => v.id === id))
         const variant = product?.variants.find(v => v.id === id)
         const pos = db.inventory.find(i => i.variantId === id)
         return { variantId: id, product: product && product.status === 'active' ? { id: product.id, slug: product.slug, name: product.name, assetIds: product.assetIds, categoryIds: product.categoryIds } : null, variant: variant?.active ? variant : null, available: pos ? available(pos) : 0 }
-      })),
+      }) }),
       createPrivacyRequest: (input: { type: PrivacyRequest['type']; email: string; details: string }, channel: PrivacyRequest['channel']) => run(() => {
         const parsed = privacyRequestSchema.safeParse(input)
         if (!parsed.success) throw new AppError('VALIDATION', undefined, Object.fromEntries(parsed.error.issues.map(i => [String(i.path[0]), i.message])))
@@ -287,7 +289,7 @@ export function createMockServices(deps: MockServiceDeps) {
         list: (q: ListQuery) => run(() => {
           expireReservations(ctx())
           const tab = q.filters?.tab
-          const inTab = (o: Order) => !tab || (tab === 'pending' ? o.status === 'pending' : tab === 'paid' ? o.status === 'confirmed' : tab === 'processing' ? o.status === 'processing' && o.fulfillmentStatus !== 'shipped' : tab === 'shipped' ? ['shipped', 'delivered'].includes(o.fulfillmentStatus) : tab === 'cancelled' ? o.status === 'cancelled' : true)
+          const inTab = (o: Order) => !tab || (tab === 'pending' ? o.status === 'pending' : tab === 'paid' ? o.paymentStatus === 'succeeded' : tab === 'processing' ? o.status === 'processing' && o.fulfillmentStatus !== 'shipped' : tab === 'shipped' ? ['shipped', 'delivered'].includes(o.fulfillmentStatus) : tab === 'cancelled' ? o.status === 'cancelled' : true)
           return paginate(db.orders.filter(o => matches(`${o.orderNumber} ${o.contact.name}`, q.search) && inTab(o)).map(o => ({ ...o, contact: { ...o.contact, email: maskEmail(o.contact.email) } })), q)
         }, { perm: 'orders.read' }),
         get: (id: string) => run(() => { expireReservations(ctx()); const o = db.orders.find(x => x.id === id); if (!o) throw notFound('Pedido'); return { order: o, attempts: paymentAttemptsForOrder(ctx(), id), customer: db.customers.find(c => c.id === o.customerId) } }, { perm: 'orders.read' }),

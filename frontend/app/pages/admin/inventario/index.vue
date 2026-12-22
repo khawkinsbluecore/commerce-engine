@@ -14,14 +14,16 @@ type Row = NonNullable<typeof res.data.value>['items'][number]
 const target = ref<Row | null>(null)
 const form = reactive({ kind: 'adjustment_in' as 'adjustment_in' | 'adjustment_out' | 'correction', qty: '1', note: '' })
 const err = ref<Record<string, string>>({})
+const saving = ref(false)
 const delta = computed(() => { const n = Math.floor(Number(form.qty)); return form.kind === 'adjustment_out' ? -n : n })
 const preview = computed(() => (target.value ? target.value.position.onHand + (Number.isFinite(delta.value) ? delta.value : 0) : 0))
 const open = computed({ get: () => !!target.value, set: v => { if (!v) target.value = null } })
 async function save() {
-  if (!target.value) return
+  if (!target.value || saving.value) return
   err.value = {}
   if (!Number.isInteger(Number(form.qty)) || Number(form.qty) === 0) { err.value = { qty: 'Entero distinto de cero (en corrección puede ser negativo)' }; return }
-  try { await services.admin.inventory.adjust(target.value.variant.id, delta.value, form.kind, form.note); toast.push('Ajuste registrado', 'success'); target.value = null; form.note = '' } catch (e) { err.value = report(e) }
+  saving.value = true
+  try { await services.admin.inventory.adjust(target.value.variant.id, delta.value, form.kind, form.note); toast.push('Ajuste registrado', 'success'); target.value = null; form.note = '' } catch (e) { err.value = report(e) } finally { saving.value = false }
 }
 </script>
 
@@ -48,7 +50,7 @@ async function save() {
         <TextField v-model="form.note" label="Motivo" required :error="err.note" testid="adjust-note" />
         <p class="text-sm" data-testid="adjust-preview">Resultado: físico {{ target?.position.onHand }} → <strong>{{ preview }}</strong> · reservado {{ target?.position.reserved }}</p>
       </div>
-      <template #footer><AppButton variant="secondary" @click="target = null">Cancelar</AppButton><AppButton data-testid="adjust-save" @click="save">Registrar ajuste</AppButton></template>
+      <template #footer><AppButton variant="secondary" @click="target = null">Cancelar</AppButton><AppButton data-testid="adjust-save" :disabled="saving" @click="save">Registrar ajuste</AppButton></template>
     </AppDialog>
   </div>
 </template>

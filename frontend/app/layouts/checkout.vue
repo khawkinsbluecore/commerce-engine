@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBrandHead, useStoreContext } from '~/composables/useCommerce'
 import { Lock } from 'lucide-vue-next'
 useBrandHead()
 const { config } = useStoreContext()

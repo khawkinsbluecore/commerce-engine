@@ -1,3 +1,4 @@
+import { defineNuxtConfig } from 'nuxt/config'
 import tailwindcss from '@tailwindcss/vite'
 
 const privateRoute = { ssr: false, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } }
@@ -37,6 +38,9 @@ export default defineNuxtConfig({
     '/checkout/**': privateRoute,
     '/carrito': privateRoute,
     '/inicio-sesion': privateRoute,
+    '/producto/**': { ssr: false },
+    '/categorias/**': { ssr: false },
+    '/colecciones/**': { ssr: false },
   },
   vite: {
     plugins: [tailwindcss()],

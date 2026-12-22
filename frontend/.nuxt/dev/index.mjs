@@ -794,6 +794,15 @@ const _inlineRuntimeConfig = {
           "X-Robots-Tag": "noindex, nofollow"
         }
       },
+      "/producto/**": {
+        "ssr": false
+      },
+      "/categorias/**": {
+        "ssr": false
+      },
+      "/colecciones/**": {
+        "ssr": false
+      },
       "/_nuxt/builds/meta/**": {
         "headers": {
           "cache-control": "public, max-age=31536000, immutable"

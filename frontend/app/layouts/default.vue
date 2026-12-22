@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useBrandHead } from '~/composables/useCommerce'
 useBrandHead()
 </script>
 

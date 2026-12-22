@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { navigateTo } from '#imports'
 import { useSessionStore } from '~/stores/session'
 const session = useSessionStore()
 const links = [{ to: '/cuenta', label: 'Resumen' }, { to: '/cuenta/perfil', label: 'Perfil y direcciones' }, { to: '/cuenta/privacidad', label: 'Privacidad y derechos' }]

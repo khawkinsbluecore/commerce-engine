@@ -1,4 +1,5 @@
-import type { WatchSource } from 'vue'
+import { computed, ref, shallowRef, type WatchSource } from 'vue'
+import { useCookie, useNuxtApp } from '#imports'
 import { hasCapability, PROFILE_PRESETS, type Capability } from '~/core/config/capabilities'
 import { DEMO_STORE_IDS, type DemoStoreId } from '~/core/config/store-config'
 import { googleFontsHref, resolveCssVariables } from '~/features/branding/domain/brand'
