@@ -43,5 +43,5 @@ export interface DemoDataset {
   counters: { order: number }
 }
 
-export const DATASET_STORAGE_PREFIX = 'cartref:demo-db:v2'
+export const DATASET_STORAGE_PREFIX = 'cartref:demo-db:v1'
 export const datasetKey = (tenantId: string, storeId: string) => `${DATASET_STORAGE_PREFIX}:${tenantId}:${storeId}`

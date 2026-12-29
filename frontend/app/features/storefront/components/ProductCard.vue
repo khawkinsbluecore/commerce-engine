@@ -22,6 +22,7 @@ const available = computed(() => (variant.value ? props.product.availability[var
 const total = computed(() => Object.values(props.product.availability).reduce((a, b) => a + b, 0))
 const compare = computed(() => variant.value?.compareAtPriceMinor)
 const saving = computed(() => (compare.value && variant.value ? compare.value - variant.value.priceMinor : 0))
+const needsChoice = computed(() => props.product.options.some(o => o.name !== swatchOption.value?.name && o.values.length > 1))
 const isColor = computed(() => !!swatchOption.value && /color|tono|acabado/i.test(swatchOption.value.name))
 const hex = (v: string) => SWATCH[v.toLowerCase().split(' ')[0] ?? ''] ?? '#CFCAC2'
 function quickAdd() {
@@ -59,7 +60,8 @@ function quickAdd() {
         <s v-if="compare" class="text-xs text-muted">{{ formatMoney(compare) }}</s>
         <span v-if="saving > 0" class="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-text">Ahorra {{ formatMoney(saving) }}</span>
       </p>
-      <button type="button" class="bg-brand-gradient relative z-10 mt-3 min-h-11 w-full rounded-full text-sm font-semibold text-on-primary transition-[filter,transform] duration-200 hover:brightness-125 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45" :disabled="!variant || available <= 0" :data-testid="`card-add-${product.slug}`" @click="quickAdd">
+      <NuxtLink v-if="needsChoice && variant && total > 0" :to="`/producto/${product.slug}`" class="relative z-10 mt-3 grid min-h-11 w-full place-items-center rounded-full border border-text/20 text-sm font-semibold text-text transition-colors hover:border-text/60" :data-testid="`card-choose-${product.slug}`">Elegir opciones</NuxtLink>
+      <button v-else type="button" class="bg-brand-gradient relative z-10 mt-3 min-h-11 w-full rounded-full text-sm font-semibold text-on-primary transition-[filter,transform] duration-200 hover:brightness-125 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45" :disabled="!variant || available <= 0" :data-testid="`card-add-${product.slug}`" @click="quickAdd">
         {{ !variant || available <= 0 ? 'Agotado' : 'Agregar al carrito' }}
       </button>
     </div>

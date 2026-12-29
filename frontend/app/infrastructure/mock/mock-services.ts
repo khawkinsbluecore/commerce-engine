@@ -54,6 +54,12 @@ export function createMockServices(deps: MockServiceDeps) {
       const parsed = JSON.parse(raw) as DemoDataset
       if (parsed.schemaVersion !== 1 || parsed.config?.storeId !== deps.storeId) return null
       parsed.assets = parsed.assets.filter(a => a.status !== 'temporary')
+      if (!parsed.config.announcements) {
+        const seed = seedFor(deps.storeId, deps.baseTime).config
+        parsed.config.brand = { ...seed.brand, logoText: parsed.config.brand.logoText, logoAssetId: parsed.config.brand.logoAssetId }
+        parsed.config.announcements = seed.announcements
+        parsed.config.publicMerchant.whatsapp ??= seed.publicMerchant.whatsapp
+      }
       return parsed
     } catch { return null }
   })()
@@ -83,7 +89,8 @@ export function createMockServices(deps: MockServiceDeps) {
   function requireOrderAccess(orderId: string): Order {
     const o = db.orders.find(x => x.id === orderId)
     if (!o) throw notFound('Pedido')
-    if (session?.kind === 'customer' && o.customerId !== session.userId) throw notFound('Pedido')
+    const liveCustomer = session?.kind === 'customer' && new Date(session.expiresAt) >= deps.clock.now()
+    if (liveCustomer && o.customerId && o.customerId !== session!.userId) throw notFound('Pedido')
     const isOwnerCustomer = session?.kind === 'customer' && o.customerId === session.userId && new Date(session.expiresAt) >= deps.clock.now()
     if (!isOwnerCustomer && (!o.buyerToken || ownedTokens()[orderId] !== o.buyerToken)) throw notFound('Pedido')
     return o
