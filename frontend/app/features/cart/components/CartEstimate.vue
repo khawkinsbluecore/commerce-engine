@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, useCommerce, useResource } from '#imports'
+import { defineProps } from 'vue'
 import { formatMoney } from '~/core/utils/money'
 import { useCartView } from '~/features/cart/composables/useCartView'
 import { ELIGIBILITY_MESSAGES } from '~/features/promotions/domain/promotion'

@@ -34,7 +34,8 @@ export function seedStudioCafe(baseTime: number): DemoDataset {
     config: {
       schemaVersion: 1, tenantId: 'tnt-studio', storeId: 'studio-demo-cafe', profile: 'commerce', name: 'Studio Demo Café', tagline: 'Café de especialidad tostado cada semana',
       canonicalOrigin: 'https://studio-demo-cafe.example', locale: 'es-PA', currency: 'USD', timeZone: 'America/Panama',
-      brand: { logoText: 'Studio Demo Café', colors: { bg: '#FAF7F2', surface: '#FFFFFF', surfaceSubtle: '#F3EDE2', text: '#231C16', muted: '#6B5F55', border: '#E8E1D5', primary: '#6D3B23', primaryHover: '#542D1A', onPrimary: '#FFFFFF', accent: '#D48B47', success: '#2D6A4F', warning: '#9A4A07', danger: '#991B1B', focus: '#6D3B23' }, headingFont: 'Outfit', bodyFont: 'DM Sans', radius: 6, buttonStyle: 'pill', layoutPreset: 'minimal-retail' },
+      brand: { logoText: 'Studio Demo Café', colors: { bg: '#F2F0ED', surface: '#FFFFFF', surfaceSubtle: '#F4F2EF', text: '#1A1A1A', muted: '#5F5750', border: '#E6E1DA', primary: '#2B1D16', primaryHover: '#1C130E', onPrimary: '#FFFFFF', accent: '#B8642F', success: '#2D6A4F', warning: '#9A4A07', danger: '#991B1B', focus: '#9A5226' }, headingFont: 'DM Sans', bodyFont: 'DM Sans', radius: 16, buttonStyle: 'pill', layoutPreset: 'minimal-retail' },
+      announcements: ['Envío gratis en Ciudad de Panamá desde $40 (demo)', 'Café tostado esta semana en pequeños lotes', 'Retira gratis en Obarrio', 'Usa BIENVENIDA10 en tu primera compra'],
       capabilityOverrides: {}, paymentMethods: ['yappy'],
       publicMerchant: { legalName: 'Studio Demo Café, S.A. (ficticia)', tradeName: 'Studio Demo Café', address: 'Calle Ficticia 10, Obarrio, Ciudad de Panamá', email: 'hola@studio-demo-cafe.example', phone: '+507 200-0000', whatsapp: '+507 6000-0001', operationNoticeStatus: 'pendiente', privacyContact: 'privacidad@studio-demo-cafe.example' },
       policyVersions: { terms: 'T-2026.1', privacy: 'P-2026.1', returns: 'R-2026.1' },

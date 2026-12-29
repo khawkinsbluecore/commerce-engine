@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, navigateTo, onMounted, reactive, ref, useAppError, useCapabilities, useCommerce, useResource, useSeoMeta, useStoreContext, watch } from '#imports'
 import { AppError } from '~/core/errors/app-error'
 import { formatMoney } from '~/core/utils/money'
 import { PANAMA_AREAS, type DeliveryAddress } from '~/features/shipping/domain/shipping'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defineProps } from 'vue'
 import { Trash2 } from 'lucide-vue-next'
 import { formatMoney } from '~/core/utils/money'
 import { useCartView } from '~/features/cart/composables/useCartView'

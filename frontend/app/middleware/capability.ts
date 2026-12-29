@@ -1,3 +1,4 @@
+import { createError, defineNuxtRouteMiddleware, useNuxtApp } from '#imports'
 import { hasCapability } from '~/core/config/capabilities'
 
 /** Blocks direct access to routes whose `meta.capability` is not enabled for the store profile. */

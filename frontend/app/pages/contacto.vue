@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, useSeoMeta, useStoreContext } from '#imports'
 const { config } = useStoreContext()
 const m = computed(() => config.value.publicMerchant)
 useSeoMeta({ title: 'Contacto y derechos', description: () => `Contacto de ${config.value.name}` })
@@ -7,7 +8,7 @@ useSeoMeta({ title: 'Contacto y derechos', description: () => `Contacto de ${con
 <template>
   <div class="grid gap-10 py-12 md:grid-cols-2">
     <div>
-      <h1 class="font-heading text-4xl font-semibold text-text">Contacto</h1>
+      <h1 class="text-4xl font-bold text-text sm:text-6xl">Contacto</h1>
       <address class="mt-6 space-y-1 not-italic text-muted" data-testid="contact-merchant">
         <p class="font-medium text-text">{{ m.legalName }}</p><p>{{ m.address }}</p><p>{{ m.email }} · {{ m.phone }}</p><p v-if="m.whatsapp">WhatsApp (demo): {{ m.whatsapp }}</p>
         <p class="pt-3 text-sm">Responsable de datos: {{ m.privacyContact }}</p>

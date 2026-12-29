@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, onMounted, ref, useAppError, useAssets, useCapabilities, useCommerce, useRoute, useSeoMeta, useToast, useUnsavedGuard } from '#imports'
 import { newSection, SECTION_LABELS, type Page, type SectionType } from '~/features/storefront/domain/content'
 definePageMeta({ layout: 'admin', middleware: ['admin-auth'] })
 useSeoMeta({ title: 'Editor de página' })
@@ -27,7 +28,7 @@ const lines = (arr: string[]) => arr.join('\n')
     </PageHeader>
     <TextField v-model="page.draft.title" label="Título" />
     <InlineAlert v-if="!canLayout" tone="info">Perfil Commerce: plantilla base. Reordenar o agregar secciones requiere el perfil E-commerce.</InlineAlert>
-    <div v-for="(s, i) in page.draft.sections" :key="s.id" class="space-y-3 rounded-lg border border-line bg-surface p-4" :data-testid="`section-${i}`">
+    <div v-for="(s, i) in page.draft.sections" :key="s.id" class="space-y-3 rounded-[20px] border border-line bg-surface p-4" :data-testid="`section-${i}`">
       <div class="flex flex-wrap items-center gap-2"><p class="font-semibold">{{ SECTION_LABELS[s.type] }}</p><CheckboxField v-model="s.visible" label="Visible" class="ml-auto" :testid="`section-visible-${i}`" />
         <template v-if="canLayout"><AppButton size="sm" variant="ghost" :disabled="i === 0" :data-testid="`section-up-${i}`" @click="move(i, -1)">Subir</AppButton><AppButton size="sm" variant="ghost" :disabled="i === page.draft.sections.length - 1" @click="move(i, 1)">Bajar</AppButton><AppButton size="sm" variant="ghost" @click="page.draft.sections.splice(i, 1)">Quitar</AppButton></template></div>
       <template v-if="s.type === 'hero'"><div class="grid gap-3 sm:grid-cols-2"><TextField v-model="s.eyebrow" label="Antetítulo" /><TextField v-model="s.heading" label="Título" :testid="`hero-heading-${i}`" /><TextField v-model="s.subheading" label="Subtítulo" multiline :rows="2" /><TextField v-model="s.ctaLabel" label="Texto del botón" /><TextField v-model="s.ctaHref" label="Enlace interno (/...)" /><SelectField :model-value="s.assetId ?? ''" label="Imagen" :options="assets.map(a => ({ value: a.id, label: a.name }))" @update:model-value="v => (s.assetId = v || undefined)" /></div></template>

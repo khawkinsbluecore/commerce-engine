@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, ref, useAppError, useCommerce, useResource, useRoute, useSeoMeta, watch } from '#imports'
 import { Smartphone } from 'lucide-vue-next'
 import { formatMoney } from '~/core/utils/money'
 import { formatDateTime } from '~/core/utils/format'

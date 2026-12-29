@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, useAsyncData, useCommerce, useSeoMeta } from '#imports'
+import { defineProps } from 'vue'
 const props = defineProps<{ kind: 'categories' | 'collections' }>()
 const { services } = useCommerce()
 const { data: nav } = await useAsyncData(`${services.storeId}:nav`, () => services.storefront.navigation())
@@ -8,8 +10,8 @@ useSeoMeta({ title: props.kind === 'categories' ? 'Categorías' : 'Colecciones' 
 </script>
 
 <template>
-  <div class="py-10">
-    <h1 class="font-heading text-4xl font-semibold text-text">{{ kind === 'categories' ? 'Categorías' : 'Colecciones' }}</h1>
+  <div class="pb-4">
+    <h1 class="text-4xl font-bold text-text sm:text-6xl">{{ kind === 'categories' ? 'Categorías' : 'Colecciones' }}</h1>
     <StateBlock v-if="!items.length" class="mt-8" title="Aún no hay elementos publicados" />
     <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <NuxtLink v-for="c in items" :key="c.id" :to="`${base}/${c.slug}`" class="group block" :data-testid="`index-card-${c.slug}`">

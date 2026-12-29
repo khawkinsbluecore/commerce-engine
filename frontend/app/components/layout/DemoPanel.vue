@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, reactive, ref, refreshNuxtData, useCommerce, useToast, watch } from '#imports'
+import { defineModel } from 'vue'
 import { useSessionStore } from '~/stores/session'
 import { useCartStore } from '~/stores/cart'
 const open = defineModel<boolean>('open', { default: false })

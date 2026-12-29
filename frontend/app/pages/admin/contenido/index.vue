@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { definePageMeta, useCommerce, useResource, useSeoMeta } from '#imports'
 import { formatDateTime } from '~/core/utils/format'
 definePageMeta({ layout: 'admin', middleware: ['admin-auth'] })
 useSeoMeta({ title: 'Contenido' })

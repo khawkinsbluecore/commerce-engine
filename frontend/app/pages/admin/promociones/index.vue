@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, navigateTo, ref, useAppError, useCommerce, usePermissions, useResource, useSeoMeta, useToast } from '#imports'
 import { formatMoney } from '~/core/utils/money'
 import { formatDate } from '~/core/utils/format'
 import { effectiveStatus, PROMOTION_STATUS_LABELS, type Promotion } from '~/features/promotions/domain/promotion'

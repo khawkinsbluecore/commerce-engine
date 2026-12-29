@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, ref, useAppError, useCommerce, usePermissions, useResource, useStoreContext, useToast, watch } from '#imports'
+import { defineProps } from 'vue'
 import { formatDateTime } from '~/core/utils/format'
 import { NOTIFICATION_STATUS_LABELS, NOTIFICATION_TYPE_LABELS, TEMPLATE_VARIABLES, renderTemplate, validateTemplate, type NotificationTemplate } from '~/features/notifications/domain/notification'
 const props = defineProps<{ view: 'logs' | 'templates' | 'edit'; templateId?: string }>()
@@ -40,11 +42,11 @@ const openLog = ref<string | null>(null)
         </DataTable>
       </AsyncView>
     </template>
-    <ul v-else-if="view === 'templates'" class="divide-y divide-line rounded-lg border border-line bg-surface" data-testid="templates-list">
+    <ul v-else-if="view === 'templates'" class="divide-y divide-line rounded-[20px] border border-line bg-surface" data-testid="templates-list">
       <li v-for="t in templates.data.value" :key="t.id" class="flex items-center justify-between p-4 text-sm"><span><span class="font-medium">{{ NOTIFICATION_TYPE_LABELS[t.type] }}</span><span class="block text-muted">{{ t.subject }}</span></span><span class="flex items-center gap-2"><StatusBadge :tone="t.enabled ? 'success' : 'neutral'" :label="t.enabled ? 'Activa' : 'Inactiva'" /><AppButton size="sm" variant="secondary" :to="`/admin/notificaciones/${t.id}`" :data-testid="`template-edit-${t.type}`">Editar</AppButton></span></li>
     </ul>
     <div v-else-if="tpl" class="grid gap-6 lg:grid-cols-2" data-testid="template-editor">
-      <div class="space-y-3 rounded-lg border border-line bg-surface p-5">
+      <div class="space-y-3 rounded-[20px] border border-line bg-surface p-5">
         <TextField v-model="tpl.subject" label="Asunto" testid="template-subject" />
         <TextField v-model="tpl.body" label="Contenido (texto plano)" multiline :rows="6" testid="template-body" />
         <p class="text-xs text-muted">Variables permitidas: <code v-for="v in TEMPLATE_VARIABLES" :key="v" class="mr-1">{{ `\{\{${v}\}\}` }}</code></p>
@@ -52,7 +54,7 @@ const openLog = ref<string | null>(null)
         <InlineAlert v-if="tplError" tone="danger" testid="template-error">{{ tplError }}</InlineAlert>
         <div class="flex flex-wrap gap-2"><AppButton :disabled="!!tplError || !can('notifications.write') || saving" data-testid="template-save" @click="save">Guardar</AppButton><AppButton variant="secondary" :disabled="!!tplError || !can('notifications.write') || sending" data-testid="template-simulate-send" @click="simulate">Guardar y simular envío</AppButton></div>
       </div>
-      <div class="rounded-lg border border-line bg-surface p-5 text-sm" data-testid="template-preview"><p class="text-xs font-semibold uppercase text-muted">Vista previa (datos sintéticos)</p><p class="mt-3 font-semibold">{{ renderTemplate(tpl.subject, sample) }}</p><p class="mt-2 whitespace-pre-line">{{ renderTemplate(tpl.body, sample) }}</p></div>
+      <div class="rounded-[20px] border border-line bg-surface p-5 text-sm" data-testid="template-preview"><p class="text-xs font-semibold uppercase text-muted">Vista previa (datos sintéticos)</p><p class="mt-3 font-semibold">{{ renderTemplate(tpl.subject, sample) }}</p><p class="mt-2 whitespace-pre-line">{{ renderTemplate(tpl.body, sample) }}</p></div>
     </div>
   </div>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, onMounted, ref, useAppError, useCapabilities, useCommerce, usePermissions, useToast } from '#imports'
+import { defineProps } from 'vue'
 import { formatMoney, parseMoneyInput, toMoneyInput } from '~/core/utils/money'
 import { findZoneOverlaps, PANAMA_AREAS, type ShippingMethod, type ShippingZone } from '~/features/shipping/domain/shipping'
 defineProps<{ view: 'overview' | 'methods' | 'zones' }>()
@@ -32,10 +34,10 @@ function addZone() { zones.value.push({ id: `zone_${Date.now().toString(36)}`, n
     <PageHeader title="Envíos" description="Retiro y delivery local. Tarifas deterministas; los plazos son estimados." />
     <nav class="flex gap-2" aria-label="Secciones de envíos"><NuxtLink v-for="[to, l] in tabs" :key="to" :to="to" class="rounded-md border border-line px-3 py-2 text-sm hover:bg-subtle" exact-active-class="!bg-primary !text-on-primary">{{ l }}</NuxtLink></nav>
     <div v-if="view === 'overview'" class="grid gap-4 md:grid-cols-2" data-testid="shipping-overview">
-      <div v-for="m in methods" :key="m.id" class="rounded-lg border border-line bg-surface p-5 text-sm"><p class="font-semibold">{{ m.name }} <StatusBadge :tone="m.enabled ? 'success' : 'neutral'" :label="m.enabled ? 'Activo' : 'Inactivo'" /></p><p class="mt-1 text-muted">{{ m.type === 'pickup' ? 'Retiro' : 'Delivery' }} · {{ formatMoney(m.feeMinor) }}{{ m.zoneIds?.length ? ' base (según zona)' : '' }} · {{ m.etaText }}</p><p v-if="m.pickupLocation" class="mt-2">{{ m.pickupLocation.address }} · {{ m.pickupLocation.hours }} · {{ m.pickupLocation.phone }}</p><p v-if="m.coverageProvinces" class="mt-2">Cobertura: {{ m.coverageProvinces.join(', ') }}</p></div>
+      <div v-for="m in methods" :key="m.id" class="rounded-[20px] border border-line bg-surface p-5 text-sm"><p class="font-semibold">{{ m.name }} <StatusBadge :tone="m.enabled ? 'success' : 'neutral'" :label="m.enabled ? 'Activo' : 'Inactivo'" /></p><p class="mt-1 text-muted">{{ m.type === 'pickup' ? 'Retiro' : 'Delivery' }} · {{ formatMoney(m.feeMinor) }}{{ m.zoneIds?.length ? ' base (según zona)' : '' }} · {{ m.etaText }}</p><p v-if="m.pickupLocation" class="mt-2">{{ m.pickupLocation.address }} · {{ m.pickupLocation.hours }} · {{ m.pickupLocation.phone }}</p><p v-if="m.coverageProvinces" class="mt-2">Cobertura: {{ m.coverageProvinces.join(', ') }}</p></div>
     </div>
     <div v-else-if="view === 'methods'" class="space-y-4" data-testid="shipping-methods-editor">
-      <div v-for="(m, i) in methods" :key="m.id" class="grid gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+      <div v-for="(m, i) in methods" :key="m.id" class="grid gap-3 rounded-[20px] border border-line bg-surface p-4 sm:grid-cols-4">
         <TextField v-model="m.name" label="Nombre" /><TextField v-model="m.feeText" label="Tarifa ($)" inputmode="decimal" :testid="`method-fee-${i}`" /><TextField v-model="m.freeText" label="Gratis desde ($)" inputmode="decimal" :testid="`method-free-${i}`" /><TextField v-model="m.etaText" label="Tiempo estimado" />
         <CheckboxField v-model="m.enabled" label="Habilitado" :testid="`method-enabled-${i}`" />
         <div v-if="m.type === 'pickup' && m.pickupLocation" class="grid gap-3 sm:col-span-4 sm:grid-cols-3">
@@ -54,7 +56,7 @@ function addZone() { zones.value.push({ id: `zone_${Date.now().toString(36)}`, n
     </div>
     <div v-else class="space-y-4" data-testid="shipping-zones-editor">
       <InlineAlert v-for="w in overlaps" :key="w" tone="warning">{{ w }}</InlineAlert>
-      <div v-for="(z, i) in zones" :key="z.id" class="space-y-3 rounded-lg border border-line bg-surface p-4">
+      <div v-for="(z, i) in zones" :key="z.id" class="space-y-3 rounded-[20px] border border-line bg-surface p-4">
         <div class="grid gap-3 sm:grid-cols-4"><TextField v-model="z.name" label="Nombre" /><TextField :model-value="String(z.priority)" label="Prioridad (1 = mayor)" inputmode="numeric" @update:model-value="v => (z.priority = Number(v) || 1)" /><TextField v-model="z.feeText" label="Tarifa ($)" inputmode="decimal" :testid="`zone-fee-${i}`" /><TextField v-model="z.freeText" label="Gratis desde ($)" inputmode="decimal" /></div>
         <div v-for="(a, j) in z.areas" :key="j" class="flex flex-wrap items-end gap-2"><SelectField v-model="a.province" label="Provincia" :options="Object.keys(PANAMA_AREAS).map(p => ({ value: p, label: p }))" /><SelectField :model-value="a.district ?? ''" label="Distrito" placeholder="Toda la provincia" :options="(PANAMA_AREAS[a.province] ?? []).map(d => ({ value: d, label: d }))" @update:model-value="v => (a.district = v || undefined)" /><AppButton size="sm" variant="ghost" @click="z.areas.splice(j, 1)">Quitar</AppButton></div>
         <div class="flex gap-2"><AppButton size="sm" variant="secondary" @click="z.areas.push({ province: 'Panamá' })">Agregar área</AppButton><CheckboxField v-model="z.enabled" label="Habilitada" /></div>

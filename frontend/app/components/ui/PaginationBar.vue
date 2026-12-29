@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from '#imports'
+import { defineModel, defineProps } from 'vue'
 const page = defineModel<number>({ required: true })
 const props = defineProps<{ total: number; pageSize: number }>()
 const pages = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))

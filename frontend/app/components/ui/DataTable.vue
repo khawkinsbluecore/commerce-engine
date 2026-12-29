@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="T">
+import { defineProps } from 'vue'
 defineProps<{ columns: { key: string; label: string; class?: string }[]; rows: T[]; rowKey: (row: T) => string; caption: string; loading?: boolean; emptyText?: string; testid?: string }>()
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-lg border border-line bg-surface" role="region" :aria-label="caption" tabindex="0" :data-testid="testid">
+  <div class="overflow-x-auto rounded-[20px] border border-line bg-surface" role="region" :aria-label="caption" tabindex="0" :data-testid="testid">
     <table class="w-full min-w-[640px] border-collapse text-sm" :aria-busy="loading || undefined">
       <caption class="sr-only">{{ caption }}</caption>
       <thead class="bg-subtle">

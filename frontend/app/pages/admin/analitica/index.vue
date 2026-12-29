@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, ref, useCapabilities, useCommerce, usePermissions, useResource, useSeoMeta } from '#imports'
 import { formatMoney } from '~/core/utils/money'
 import { dayKey } from '~/core/utils/format'
 import { toCsv } from '~/features/analytics/domain/analytics'
@@ -35,7 +36,7 @@ function exportCsv() { if (res.data.value) download('top-productos-demo.csv', to
         <MetricCard label="Ticket promedio" :value="formatMoney(s.averageTicketMinor)" :hint="`Cobrado / pedidos pagados · ${delta(s.averageTicketMinor, p?.averageTicketMinor)}`" testid="analytics-avg" />
       </div>
       <p v-if="p" class="mt-3 text-xs text-muted" data-testid="analytics-compare-range">Comparado con {{ prevRange.from }} – {{ prevRange.to }}: cobrado {{ formatMoney(p.collectedMinor) }}, {{ p.paidOrders }} pedidos pagados.</p>
-      <section v-if="has('analytics.advanced')" class="mt-6 rounded-lg border border-line bg-surface p-5" aria-labelledby="trend"><h2 id="trend" class="mb-4 font-semibold">Cobrado por día</h2>
+      <section v-if="has('analytics.advanced')" class="mt-6 rounded-[20px] border border-line bg-surface p-5" aria-labelledby="trend"><h2 id="trend" class="mb-4 font-semibold">Cobrado por día</h2>
         <div class="flex h-40 items-end gap-0.5" role="img" :aria-label="`Serie diaria de ${res.data.value?.series.length} días; valores en la tabla`"><div v-for="p in res.data.value?.series" :key="p.day" class="flex-1 rounded-t bg-primary/80 transition-[height]" :style="{ height: `${(p.collectedMinor / max) * 100}%`, minHeight: p.collectedMinor ? '3px' : '0' }" :title="`${p.day}: ${formatMoney(p.collectedMinor)}`" /></div>
         <details class="mt-3 text-xs"><summary class="cursor-pointer">Ver valores</summary><table class="mt-2 w-full"><tbody><tr v-for="p in res.data.value?.series.filter(x => x.collectedMinor || x.orders)" :key="p.day"><td>{{ p.day }}</td><td>{{ formatMoney(p.collectedMinor) }}</td><td>{{ p.orders }} pedidos</td></tr></tbody></table></details>
       </section>

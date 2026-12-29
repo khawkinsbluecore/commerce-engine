@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { reactive, ref, useAppError, useCommerce } from '#imports'
+import { defineEmits, defineProps } from 'vue'
 import { PRIVACY_TYPE_LABELS, type PrivacyRequestType } from '~/features/customers/domain/customer'
 const props = defineProps<{ channel: 'cuenta' | 'formulario_publico'; defaultEmail?: string }>()
 const emit = defineEmits<{ created: [] }>()

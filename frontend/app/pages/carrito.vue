@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, useAppError, useCommerce, useSeoMeta } from '#imports'
 import { formatMoney } from '~/core/utils/money'
 import { useCartView } from '~/features/cart/composables/useCartView'
 import { ELIGIBILITY_MESSAGES } from '~/features/promotions/domain/promotion'
@@ -23,8 +24,8 @@ useSeoMeta({ title: 'Carrito', robots: 'noindex' })
 </script>
 
 <template>
-  <div class="py-10">
-    <h1 class="font-heading text-4xl font-semibold text-text">Carrito</h1>
+  <div class="pb-4">
+    <h1 class="text-4xl font-bold text-text sm:text-6xl">Carrito</h1>
     <InlineAlert v-if="cart.recoveredFromCorruption" tone="warning" class="mt-4" testid="cart-corrupt-alert">No pudimos recuperar tu carrito anterior (datos inválidos o vencidos) y lo reiniciamos.</InlineAlert>
     <StateBlock v-if="!cart.lines.length" class="mt-8" title="Tu carrito está vacío" text="Agrega productos desde el catálogo para comenzar tu compra." action-label="Ir al catálogo" action-to="/catalogo" testid="cart-empty" />
     <div v-else class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">

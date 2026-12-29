@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from '#imports'
+import { defineEmits, defineProps } from 'vue'
 import { PackageOpen, RefreshCw, ShieldOff } from 'lucide-vue-next'
 const props = defineProps<{ kind?: 'empty' | 'error' | 'forbidden'; title: string; text?: string; actionLabel?: string; actionTo?: string; testid?: string }>()
 const emit = defineEmits<{ retry: [] }>()

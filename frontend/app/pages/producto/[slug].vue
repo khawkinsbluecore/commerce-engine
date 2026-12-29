@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, lookupError, orNull, ref, useAssets, useAsyncData, useCommerce, useHead, useRoute, useSeoMeta, useStoreContext, useToast, watch, watchEffect } from '#imports'
 import { MAX_LINE_QUANTITY } from '~/features/cart/domain/cart'
 import { formatMoney } from '~/core/utils/money'
 import { productJsonLd, breadcrumbJsonLd, safeJsonLd, canonicalUrl } from '~/features/seo/domain/seo'
@@ -44,18 +45,18 @@ useHead(() => ({
 </script>
 
 <template>
-  <div class="py-8">
+  <div class="pt-2">
     <nav aria-label="Migas de pan" class="mb-6 text-sm text-muted"><ol class="flex flex-wrap gap-1"><li v-for="(c, i) in crumbs" :key="c.path"><NuxtLink v-if="i < crumbs.length - 1" :to="c.path" class="hover:text-text">{{ c.name }}</NuxtLink><span v-else aria-current="page" class="text-text">{{ c.name }}</span><span v-if="i < crumbs.length - 1" aria-hidden="true"> / </span></li></ol></nav>
     <div class="grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-7">
-        <ResponsiveImage :asset-id="gallery[imageIndex]" eager ratio="aspect-square" class="rounded-brand" sizes="(max-width: 1024px) 100vw, 55vw" />
+        <ResponsiveImage :asset-id="gallery[imageIndex]" eager ratio="aspect-square rounded-[24px] border border-line" sizes="(max-width: 1024px) 100vw, 55vw" />
         <div v-if="gallery.length > 1" class="mt-3 flex gap-3" role="group" aria-label="Imágenes del producto">
-          <button v-for="(a, i) in gallery" :key="a" type="button" :class="['w-20 overflow-hidden rounded-brand border-2', i === imageIndex ? 'border-primary' : 'border-transparent']" :aria-label="`Ver imagen ${i + 1}`" :aria-pressed="i === imageIndex" @click="imageIndex = i"><ResponsiveImage :asset-id="a" sizes="80px" /></button>
+          <button v-for="(a, i) in gallery" :key="a" type="button" :class="['w-20 overflow-hidden rounded-2xl border-2 transition-colors', i === imageIndex ? 'border-text' : 'border-transparent hover:border-line']" :aria-label="`Ver imagen ${i + 1}`" :aria-pressed="i === imageIndex" @click="imageIndex = i"><ResponsiveImage :asset-id="a" sizes="80px" /></button>
         </div>
       </div>
       <div class="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
-        <h1 class="font-heading text-3xl font-semibold leading-tight text-text lg:text-4xl" data-testid="pdp-title">{{ product.name }}</h1>
-        <p class="mt-3 text-2xl font-semibold text-text" data-testid="pdp-price">
+        <h1 class="text-4xl font-bold leading-[1] text-text lg:text-6xl" data-testid="pdp-title">{{ product.name }}</h1>
+        <p class="mt-5 text-2xl font-bold text-text" data-testid="pdp-price">
           {{ variant ? formatMoney(variant.priceMinor) : `Desde ${formatMoney(Math.min(...activeVariants.map(v => v.priceMinor)))}` }}
           <s v-if="variant?.compareAtPriceMinor" class="ml-2 text-base font-normal text-muted">{{ formatMoney(variant.compareAtPriceMinor) }}</s>
         </p>
@@ -63,7 +64,7 @@ useHead(() => ({
         <div v-for="o in product.options" :key="o.name" class="mt-6" data-testid="pdp-variant-selector">
           <p :id="`opt-${o.name}`" class="mb-2 text-sm font-medium text-text">{{ o.name }}: <span class="text-muted">{{ selected[o.name] ?? 'Elige una opción' }}</span></p>
           <div class="flex flex-wrap gap-2" role="radiogroup" :aria-labelledby="`opt-${o.name}`">
-            <button v-for="v in o.values" :key="v" type="button" role="radio" :aria-checked="selected[o.name] === v" :class="['min-h-11 rounded-pill border px-4 text-sm transition-colors', selected[o.name] === v ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-text hover:border-primary']" :data-testid="`pdp-option-${o.name}-${v}`" @click="selected = { ...selected, [o.name]: v }">{{ v }}</button>
+            <button v-for="v in o.values" :key="v" type="button" role="radio" :aria-checked="selected[o.name] === v" :class="['min-h-12 rounded-2xl border-2 px-5 text-sm font-semibold transition-colors', selected[o.name] === v ? 'border-text bg-surface text-text' : 'border-line bg-surface text-text/80 hover:border-text/40']" :data-testid="`pdp-option-${o.name}-${v}`" @click="selected = { ...selected, [o.name]: v }">{{ v }}</button>
           </div>
         </div>
         <p class="mt-5 text-sm" role="status" data-testid="pdp-availability">
@@ -85,8 +86,8 @@ useHead(() => ({
       </div>
     </div>
     <section v-if="data?.related.length" class="mt-20" aria-label="Productos relacionados">
-      <h2 class="mb-6 font-heading text-2xl font-semibold text-text">También te puede gustar</h2>
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-4"><ProductCard v-for="p in data.related" :key="p.id" :product="p" /></div>
+      <h2 class="mb-8 text-3xl font-bold lowercase text-text sm:text-5xl">también te puede gustar</h2>
+      <div class="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-4"><ProductCard v-for="p in data.related" :key="p.id" :product="p" /></div>
     </section>
   </div>
 </template>

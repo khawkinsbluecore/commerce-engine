@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, navigateTo, onBeforeRouteLeave, onMounted, ref, useAppError, useAssets, useCommerce, usePermissions, useResource, useToast, watch } from '#imports'
+import { defineProps } from 'vue'
 import { parseMoneyInput, toMoneyInput } from '~/core/utils/money'
 import { slugify } from '~/core/utils/format'
 import { comboKey, generateCombinations, normalizeSku, PRODUCT_STATUS_LABELS, type Product } from '~/features/products/domain/product'
@@ -82,12 +84,12 @@ onBeforeRouteLeave(() => (dirty.value && !busy.value ? window.confirm('Hay cambi
     <InlineAlert v-if="Object.keys(errors).length" tone="danger" testid="product-errors"><ul><li v-for="(m, k) in errors" :key="k">{{ m }}</li></ul></InlineAlert>
     <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div class="space-y-6">
-        <section class="space-y-4 rounded-lg border border-line bg-surface p-5"><h2 class="font-semibold">Datos básicos</h2>
+        <section class="space-y-4 rounded-[20px] border border-line bg-surface p-5"><h2 class="font-semibold">Datos básicos</h2>
           <TextField v-model="form.name" label="Nombre" required :error="errors.name" testid="product-name" />
           <TextField v-model="form.slug" label="Slug (URL)" :error="errors.slug" hint="Se genera del nombre si lo dejas vacío." testid="product-slug" />
           <TextField v-model="form.description" label="Descripción" multiline :error="errors.description" testid="product-description" />
         </section>
-        <section class="space-y-4 rounded-lg border border-line bg-surface p-5" data-testid="variant-editor"><h2 class="font-semibold">Opciones y variantes</h2>
+        <section class="space-y-4 rounded-[20px] border border-line bg-surface p-5" data-testid="variant-editor"><h2 class="font-semibold">Opciones y variantes</h2>
           <div v-for="(o, i) in optionsText" :key="i" class="grid gap-2 sm:grid-cols-[180px_1fr_auto] sm:items-end"><TextField v-model="o.name" label="Opción" :testid="`option-name-${i}`" /><TextField v-model="o.values" label="Valores (separados por coma)" :testid="`option-values-${i}`" /><AppButton variant="ghost" size="sm" @click="optionsText.splice(i, 1)">Quitar</AppButton></div>
           <p v-if="errors.options" class="text-xs text-danger" role="alert">{{ errors.options }}</p>
           <div class="flex gap-2"><AppButton variant="secondary" size="sm" data-testid="option-add" @click="optionsText.push({ name: '', values: '' })">Agregar opción</AppButton><AppButton variant="secondary" size="sm" data-testid="variants-generate" @click="regenerate">Generar variantes</AppButton></div>
@@ -101,24 +103,24 @@ onBeforeRouteLeave(() => (dirty.value && !busy.value ? window.confirm('Hay cambi
               <td><input v-model="v.active" type="checkbox" class="size-4" :aria-label="`Variante ${i + 1} activa`"></td>
             </tr></tbody></table></div>
         </section>
-        <section class="space-y-3 rounded-lg border border-line bg-surface p-5" data-testid="product-media"><h2 class="font-semibold">Imágenes</h2>
+        <section class="space-y-3 rounded-[20px] border border-line bg-surface p-5" data-testid="product-media"><h2 class="font-semibold">Imágenes</h2>
           <div class="grid grid-cols-4 gap-3 sm:grid-cols-6"><button v-for="a in assets" :key="a.id" type="button" :class="['overflow-hidden rounded border-2', form.assetIds.includes(a.id) ? 'border-primary' : 'border-transparent opacity-60']" :aria-pressed="form.assetIds.includes(a.id)" :aria-label="a.altText || a.name" :data-testid="`product-asset-${a.id}`" @click="form.assetIds = toggle(form.assetIds, a.id)"><ResponsiveImage :asset-id="a.id" sizes="100px" /></button></div>
           <p class="text-xs text-muted">Sube nuevas imágenes en <NuxtLink to="/admin/medios" class="underline">Medios</NuxtLink>. La primera seleccionada es la principal.</p>
         </section>
       </div>
       <aside class="space-y-6">
-        <section class="space-y-3 rounded-lg border border-line bg-surface p-5"><h2 class="font-semibold">Publicación</h2>
+        <section class="space-y-3 rounded-[20px] border border-line bg-surface p-5"><h2 class="font-semibold">Publicación</h2>
           <SelectField v-model="form.status" label="Estado" :options="Object.entries(PRODUCT_STATUS_LABELS).map(([value, label]) => ({ value, label }))" :error="errors.status" testid="product-status" />
           <CheckboxField v-model="form.featured" label="Destacado en portada" />
           <TextField :model-value="String(form.lowStockThreshold)" label="Umbral de stock bajo" inputmode="numeric" @update:model-value="v => (form!.lowStockThreshold = Math.max(0, Math.floor(Number(v) || 0)))" />
           <SelectField v-model="form.taxCategory" label="Categoría fiscal (demo)" :options="[{ value: 'standard', label: 'Estándar (demo)' }, { value: 'food', label: 'Alimentos (demo)' }]" />
         </section>
-        <section class="space-y-2 rounded-lg border border-line bg-surface p-5 text-sm"><h2 class="font-semibold">Categorías</h2>
+        <section class="space-y-2 rounded-[20px] border border-line bg-surface p-5 text-sm"><h2 class="font-semibold">Categorías</h2>
           <CheckboxField v-for="c in cats.data.value" :key="c.id" :model-value="form.categoryIds.includes(c.id)" :label="c.name" @update:model-value="form.categoryIds = toggle(form.categoryIds, c.id)" />
           <h2 class="pt-2 font-semibold">Colecciones</h2>
           <CheckboxField v-for="c in cols.data.value" :key="c.id" :model-value="form.collectionIds.includes(c.id)" :label="c.name" @update:model-value="form.collectionIds = toggle(form.collectionIds, c.id)" />
         </section>
-        <section class="space-y-3 rounded-lg border border-line bg-surface p-5"><h2 class="font-semibold">SEO</h2>
+        <section class="space-y-3 rounded-[20px] border border-line bg-surface p-5"><h2 class="font-semibold">SEO</h2>
           <TextField :model-value="form.seo.title ?? ''" label="Título SEO" :maxlength="70" @update:model-value="v => (form!.seo.title = v)" />
           <TextField :model-value="form.seo.description ?? ''" label="Descripción SEO" multiline :rows="3" :maxlength="200" @update:model-value="v => (form!.seo.description = v)" />
         </section>

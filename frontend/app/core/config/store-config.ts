@@ -20,6 +20,7 @@ export interface StorefrontConfig {
   profile: CommerceProfile
   name: string
   tagline: string
+  announcements?: string[]
   canonicalOrigin: string
   locale: 'es-PA'
   currency: 'USD'

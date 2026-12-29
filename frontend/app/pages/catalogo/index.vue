@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref, useAsyncData, useCapabilities, useCommerce, useHead, useRoute, useRouter, useSeoMeta, useStoreContext, watch } from '#imports'
 import { parseMoneyInput } from '~/core/utils/money'
 const route = useRoute()
 const router = useRouter()
@@ -33,8 +34,8 @@ useHead({ link: [{ rel: 'canonical', href: config.value.canonicalOrigin + '/cata
 </script>
 
 <template>
-  <div class="py-10">
-    <h1 class="font-heading text-4xl font-semibold text-text">Catálogo</h1>
+  <div class="pb-4">
+    <h1 class="text-4xl font-bold text-text sm:text-6xl">Catálogo</h1>
     <div class="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
       <aside class="space-y-5" aria-label="Filtros del catálogo">
         <TextField v-model="searchText" label="Buscar por nombre o SKU" type="search" inputmode="search" testid="catalog-search" />
@@ -56,7 +57,7 @@ useHead({ link: [{ rel: 'canonical', href: config.value.canonicalOrigin + '/cata
       <section aria-live="polite" data-testid="catalog-products-container">
         <AsyncView :pending="pending && !data" :error="error" :empty="!!data && !data.items.length" empty-title="No encontramos productos" empty-text="Prueba con otros filtros o términos." @retry="refresh">
           <p class="mb-4 text-sm text-muted">{{ data?.total }} productos</p>
-          <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3"><ProductCard v-for="(p, i) in data?.items" :key="p.id" :product="p" :eager="i < 3" /></div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3"><ProductCard v-for="(p, i) in data?.items" :key="p.id" :product="p" :eager="i < 3" /></div>
           <PaginationBar v-if="data" v-model="page" :total="data.total" :page-size="data.pageSize" />
         </AsyncView>
       </section>

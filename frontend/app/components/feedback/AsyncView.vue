@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, useAppError } from '#imports'
+import { defineEmits, defineProps } from 'vue'
 const props = defineProps<{ pending: boolean; error: unknown; empty?: boolean; emptyTitle?: string; emptyText?: string }>()
 const emit = defineEmits<{ retry: [] }>()
 const { describe } = useAppError()

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, navigateTo, onMounted, ref, useAppError, useAssets, useCommerce, useHead, useToast } from '#imports'
+import { defineProps } from 'vue'
 import { checkContrast, FONT_ALLOWLIST, googleFontsHref, LAYOUT_PRESETS, resolveCssVariables, type BrandTokens } from '~/features/branding/domain/brand'
 defineProps<{ preview?: boolean }>()
 const assets = useAssets()
@@ -30,7 +32,7 @@ async function saveMerchant() { try { await services.admin.brand.saveMerchant(me
     </PageHeader>
     <InlineAlert v-if="checks.some(c => !c.ok)" tone="danger" title="Contraste insuficiente: publicación bloqueada" testid="contrast-warning"><span v-for="c in checks.filter(x => !x.ok)" :key="c.label" class="block">{{ c.label }}: {{ c.ratio }}:1 (mín. {{ c.min }}:1)</span></InlineAlert>
     <div v-if="!preview" class="grid gap-6 lg:grid-cols-2">
-      <section class="space-y-3 rounded-lg border border-line bg-surface p-5"><h2 class="font-semibold">Identidad y tipografía</h2>
+      <section class="space-y-3 rounded-[20px] border border-line bg-surface p-5"><h2 class="font-semibold">Identidad y tipografía</h2>
         <TextField v-model="t.logoText" label="Nombre de la marca (texto alternativo del logo)" testid="brand-logo-text" />
         <SelectField :model-value="t.logoAssetId ?? ''" label="Logo (imagen de Medios)" placeholder="Sin imagen: usar texto" :options="logoOptions" testid="brand-logo-asset" @update:model-value="v => (t!.logoAssetId = v || undefined)" />
         <p class="text-xs text-muted">Sube el archivo en <NuxtLink to="/admin/medios" class="underline">Medios</NuxtLink> y elígelo aquí. Los archivos temporales se pierden al recargar.</p>
@@ -40,11 +42,11 @@ async function saveMerchant() { try { await services.admin.brand.saveMerchant(me
         <SelectField v-model="t.buttonStyle" label="Botones" :options="[{ value: 'pill', label: 'Píldora' }, { value: 'solid', label: 'Redondeado' }, { value: 'sharp', label: 'Recto' }]" />
         <TextField :model-value="String(t.radius)" label="Radio (0–16 px)" inputmode="numeric" @update:model-value="v => (t!.radius = Math.min(16, Math.max(0, Math.floor(Number(v) || 0))))" />
       </section>
-      <section class="rounded-lg border border-line bg-surface p-5"><h2 class="mb-3 font-semibold">Colores</h2>
+      <section class="rounded-[20px] border border-line bg-surface p-5"><h2 class="mb-3 font-semibold">Colores</h2>
         <div class="grid grid-cols-2 gap-3"><label v-for="[k, l] in colorKeys" :key="k" class="flex items-center gap-2 text-sm"><input v-model="t.colors[k]" type="color" class="h-9 w-12 rounded border border-line" :aria-label="l" :data-testid="`brand-color-${k}`"><span>{{ l }}<span class="block font-mono text-xs text-muted">{{ t.colors[k] }}</span></span></label></div>
         <ul class="mt-4 space-y-1 text-xs"><li v-for="c in checks" :key="c.label"><StatusBadge :tone="c.ok ? 'success' : 'danger'" :label="`${c.label}: ${c.ratio}:1`" /></li></ul>
       </section>
-      <section v-if="merchant" class="space-y-3 rounded-lg border border-line bg-surface p-5 lg:col-span-2"><h2 class="font-semibold">Información pública del comerciante</h2>
+      <section v-if="merchant" class="space-y-3 rounded-[20px] border border-line bg-surface p-5 lg:col-span-2"><h2 class="font-semibold">Información pública del comerciante</h2>
         <div class="grid gap-3 sm:grid-cols-2"><TextField v-model="merchant.legalName" label="Razón social" /><TextField v-model="merchant.address" label="Domicilio" /><TextField v-model="merchant.email" label="Correo" /><TextField v-model="merchant.phone" label="Teléfono" /><TextField v-model="merchant.privacyContact" label="Contacto de privacidad" /><SelectField v-model="merchant.operationNoticeStatus" label="Aviso de Operación" :options="[{ value: 'pendiente', label: 'Pendiente' }, { value: 'en_revision', label: 'En revisión' }, { value: 'registrado_demo', label: 'Registrado (dato demo)' }]" /></div>
         <AppButton variant="secondary" @click="saveMerchant">Guardar datos</AppButton></section>
     </div>

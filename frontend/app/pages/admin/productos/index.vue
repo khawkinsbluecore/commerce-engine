@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, navigateTo, ref, useAppError, useCapabilities, useCommerce, usePermissions, useResource, useSeoMeta, useToast } from '#imports'
 import { formatMoney } from '~/core/utils/money'
 import { PRODUCT_STATUS_LABELS, priceRange } from '~/features/products/domain/product'
 definePageMeta({ layout: 'admin', middleware: ['admin-auth'] })

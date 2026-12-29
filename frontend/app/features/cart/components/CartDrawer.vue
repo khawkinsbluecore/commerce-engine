@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, useRoute, watch } from '#imports'
 import { useCartView } from '~/features/cart/composables/useCartView'
 const { cart, hasIssues, priceChanges } = useCartView()
 const open = computed({ get: () => cart.drawerOpen, set: v => { cart.drawerOpen = v } })

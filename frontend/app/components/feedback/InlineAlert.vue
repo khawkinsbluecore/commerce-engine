@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from '#imports'
+import { defineProps } from 'vue'
 import { AlertTriangle, Info, CheckCircle2, XCircle } from 'lucide-vue-next'
 const props = defineProps<{ tone?: 'info' | 'warning' | 'danger' | 'success'; title?: string; testid?: string }>()
 const tone = computed(() => props.tone ?? 'info')

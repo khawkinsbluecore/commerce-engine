@@ -1,3 +1,4 @@
+import { computed, ref, useNuxtApp } from '#imports'
 import { defineStore } from 'pinia'
 import { addLine, cartStorageKey, parsePersistedCart, setLineQuantity, type CartLine } from '~/features/cart/domain/cart'
 import type { LineSnapshot } from '~/features/checkout/domain/quote'

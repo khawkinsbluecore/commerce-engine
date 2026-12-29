@@ -1,3 +1,4 @@
+import { clearNuxtData, computed, ref, useNuxtApp } from '#imports'
 import { defineStore } from 'pinia'
 import type { DemoSession } from '~/infrastructure/mock/mock-services'
 import { browserStorage } from '~/infrastructure/storage/browser-storage'

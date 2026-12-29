@@ -31,11 +31,13 @@ interface _GlobalComponents {
   StateBlock: typeof import("../../app/components/feedback/StateBlock.vue")['default']
   ToastHost: typeof import("../../app/components/feedback/ToastHost.vue")['default']
   AdminSidebar: typeof import("../../app/components/layout/AdminSidebar.vue")['default']
+  AnnouncementBar: typeof import("../../app/components/layout/AnnouncementBar.vue")['default']
   DemoBanner: typeof import("../../app/components/layout/DemoBanner.vue")['default']
   DemoPanel: typeof import("../../app/components/layout/DemoPanel.vue")['default']
   PageHeader: typeof import("../../app/components/layout/PageHeader.vue")['default']
   StoreFooter: typeof import("../../app/components/layout/StoreFooter.vue")['default']
   StoreHeader: typeof import("../../app/components/layout/StoreHeader.vue")['default']
+  WhatsAppButton: typeof import("../../app/components/layout/WhatsAppButton.vue")['default']
   AppButton: typeof import("../../app/components/ui/AppButton.vue")['default']
   AppDialog: typeof import("../../app/components/ui/AppDialog.vue")['default']
   CheckboxField: typeof import("../../app/components/ui/CheckboxField.vue")['default']
@@ -61,6 +63,7 @@ interface _GlobalComponents {
   SeoAdmin: typeof import("../../app/features/seo/components/SeoAdmin.vue")['default']
   ShippingAdmin: typeof import("../../app/features/shipping/components/ShippingAdmin.vue")['default']
   ContentPage: typeof import("../../app/features/storefront/components/ContentPage.vue")['default']
+  HeroCarousel: typeof import("../../app/features/storefront/components/HeroCarousel.vue")['default']
   IndexGrid: typeof import("../../app/features/storefront/components/IndexGrid.vue")['default']
   ListingView: typeof import("../../app/features/storefront/components/ListingView.vue")['default']
   ProductCard: typeof import("../../app/features/storefront/components/ProductCard.vue")['default']
@@ -170,11 +173,13 @@ interface _GlobalComponents {
   LazyStateBlock: LazyComponent<typeof import("../../app/components/feedback/StateBlock.vue")['default']>
   LazyToastHost: LazyComponent<typeof import("../../app/components/feedback/ToastHost.vue")['default']>
   LazyAdminSidebar: LazyComponent<typeof import("../../app/components/layout/AdminSidebar.vue")['default']>
+  LazyAnnouncementBar: LazyComponent<typeof import("../../app/components/layout/AnnouncementBar.vue")['default']>
   LazyDemoBanner: LazyComponent<typeof import("../../app/components/layout/DemoBanner.vue")['default']>
   LazyDemoPanel: LazyComponent<typeof import("../../app/components/layout/DemoPanel.vue")['default']>
   LazyPageHeader: LazyComponent<typeof import("../../app/components/layout/PageHeader.vue")['default']>
   LazyStoreFooter: LazyComponent<typeof import("../../app/components/layout/StoreFooter.vue")['default']>
   LazyStoreHeader: LazyComponent<typeof import("../../app/components/layout/StoreHeader.vue")['default']>
+  LazyWhatsAppButton: LazyComponent<typeof import("../../app/components/layout/WhatsAppButton.vue")['default']>
   LazyAppButton: LazyComponent<typeof import("../../app/components/ui/AppButton.vue")['default']>
   LazyAppDialog: LazyComponent<typeof import("../../app/components/ui/AppDialog.vue")['default']>
   LazyCheckboxField: LazyComponent<typeof import("../../app/components/ui/CheckboxField.vue")['default']>
@@ -200,6 +205,7 @@ interface _GlobalComponents {
   LazySeoAdmin: LazyComponent<typeof import("../../app/features/seo/components/SeoAdmin.vue")['default']>
   LazyShippingAdmin: LazyComponent<typeof import("../../app/features/shipping/components/ShippingAdmin.vue")['default']>
   LazyContentPage: LazyComponent<typeof import("../../app/features/storefront/components/ContentPage.vue")['default']>
+  LazyHeroCarousel: LazyComponent<typeof import("../../app/features/storefront/components/HeroCarousel.vue")['default']>
   LazyIndexGrid: LazyComponent<typeof import("../../app/features/storefront/components/IndexGrid.vue")['default']>
   LazyListingView: LazyComponent<typeof import("../../app/features/storefront/components/ListingView.vue")['default']>
   LazyProductCard: LazyComponent<typeof import("../../app/features/storefront/components/ProductCard.vue")['default']>

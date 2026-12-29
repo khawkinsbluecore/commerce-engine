@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { nextTick, ref, useId, watch } from '#imports'
+import { defineModel, defineProps } from 'vue'
 import { X } from 'lucide-vue-next'
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{ title: string; side?: 'center' | 'right'; testid?: string }>()

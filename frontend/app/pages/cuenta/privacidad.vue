@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { definePageMeta, useCommerce, useResource, useSeoMeta } from '#imports'
 import { formatDate } from '~/core/utils/format'
 import { PRIVACY_STATUS_LABELS, PRIVACY_TYPE_LABELS } from '~/features/customers/domain/customer'
 definePageMeta({ layout: 'account', middleware: ['customer-auth'] })

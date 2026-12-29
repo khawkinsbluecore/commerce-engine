@@ -1,3 +1,4 @@
+import { computed, useCommerce, useResource } from '#imports'
 import { useCartStore } from '~/stores/cart'
 import { variantLabel } from '~/features/products/domain/product'
 

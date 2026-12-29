@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useId } from '#imports'
+import { defineModel, defineProps } from 'vue'
 const model = defineModel<string>({ default: '' })
 defineProps<{ label: string; options: { value: string; label: string }[]; error?: string; required?: boolean; placeholder?: string; testid?: string; hideLabel?: boolean }>()
 const id = useId()

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createError, useAsyncData, useCommerce, useHead, useSeoMeta, useStoreContext } from '#imports'
 const { services } = useCommerce()
 const { config } = useStoreContext()
 const { data, error } = await useAsyncData(`${services.storeId}:home`, () => services.storefront.page('inicio', 'home'))
@@ -8,5 +9,5 @@ useHead({ link: [{ rel: 'canonical', href: config.value.canonicalOrigin + '/' }]
 </script>
 
 <template>
-  <SectionRenderer v-if="data" :key="data.id" :sections="data.content.sections" />
+  <SectionRenderer v-if="data" :key="data.id" :sections="data.content.sections" with-collections />
 </template>

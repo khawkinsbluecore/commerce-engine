@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, onMounted, ref, useAppError, useCapabilities, useCommerce, useResource, useSeoMeta, useState, useToast } from '#imports'
 import { formatBytes, MEDIA_FOLDERS, validateFile, type Asset } from '~/features/media/domain/media'
 definePageMeta({ layout: 'admin', middleware: ['admin-auth'] })
 useSeoMeta({ title: 'Medios' })
@@ -41,7 +42,7 @@ const open = computed({ get: () => !!sel.value, set: v => { if (!v) sel.value = 
     <InlineAlert v-if="uploadErr" tone="danger" class="mb-4" testid="media-upload-error">{{ uploadErr }}</InlineAlert>
     <AsyncView :pending="res.pending.value" :error="res.error.value" :empty="!items.length" @retry="res.refresh">
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6" data-testid="media-grid">
-        <button v-for="a in items" :key="a.id" type="button" class="overflow-hidden rounded-lg border border-line bg-surface text-left hover:border-primary" :data-testid="`media-item-${a.id}`" @click="sel = { ...a }"><ResponsiveImage :src="a.src" :alt="a.altText" sizes="160px" /><span class="block truncate px-2 py-1 text-xs">{{ a.name }}</span><span v-if="a.status === 'temporary'" class="block px-2 pb-1 text-[10px] text-warning">Temporal</span></button>
+        <button v-for="a in items" :key="a.id" type="button" class="overflow-hidden rounded-[20px] border border-line bg-surface text-left hover:border-primary" :data-testid="`media-item-${a.id}`" @click="sel = { ...a }"><ResponsiveImage :src="a.src" :alt="a.altText" sizes="160px" /><span class="block truncate px-2 py-1 text-xs">{{ a.name }}</span><span v-if="a.status === 'temporary'" class="block px-2 pb-1 text-[10px] text-warning">Temporal</span></button>
       </div>
     </AsyncView>
     <AppDialog v-model:open="open" :title="sel?.name ?? ''" side="right" testid="asset-details">

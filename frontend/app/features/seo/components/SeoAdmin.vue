@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, navigateTo, ref, useAppError, useAssets, useCommerce, useResource, useToast, watch } from '#imports'
+import { defineProps } from 'vue'
 import { canonicalUrl, generateSitemapEntries, type SeoEntity } from '~/features/seo/domain/seo'
 import { isValidSlug } from '~/core/utils/format'
 const props = defineProps<{ entityId?: string }>()
@@ -24,7 +26,7 @@ async function save() {
     <PageHeader title="SEO" description="Metadatos por entidad. La demo completa es noindex; no se prometen posiciones." />
     <AsyncView :pending="res.pending.value" :error="res.error.value" @retry="res.refresh">
       <div v-if="edit" class="grid gap-6 lg:grid-cols-2" data-testid="seo-editor">
-        <div class="space-y-3 rounded-lg border border-line bg-surface p-5">
+        <div class="space-y-3 rounded-[20px] border border-line bg-surface p-5">
           <TextField v-model="edit.title" label="Título" :maxlength="70" :hint="`${edit.title.length}/60 recomendado`" testid="seo-title" />
           <TextField v-model="edit.description" label="Descripción" multiline :rows="3" :maxlength="200" :hint="`${edit.description.length}/160 recomendado`" testid="seo-description" />
           <TextField v-if="edit.kind !== 'home'" v-model="edit.slug" label="Slug" testid="seo-slug" hint="Cambiarlo registra una redirección declarativa (requiere backend para un 301 real)." />
@@ -45,8 +47,8 @@ async function save() {
           <template #cell-issues="{ row }"><span v-for="m in row.issues" :key="m" class="mr-1"><StatusBadge tone="warning" :label="m" /></span></template>
         </DataTable>
         <div class="grid gap-4 md:grid-cols-2">
-          <section class="rounded-lg border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Sitemap (vista previa, producción)</h2><ul class="font-mono text-xs" data-testid="sitemap-preview"><li v-for="u in sitemap" :key="u">{{ u }}</li></ul><p class="mt-2 text-xs text-muted">Excluye admin, cuenta, checkout, borradores y archivados. robots.txt demo: Disallow /.</p></section>
-          <section class="rounded-lg border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Redirecciones declaradas</h2><p v-for="r in res.data.value?.redirects" :key="r.id" class="font-mono text-xs">{{ r.from }} → {{ r.to }} (pendiente de backend)</p><p v-if="!res.data.value?.redirects.length" class="text-muted">Ninguna</p></section>
+          <section class="rounded-[20px] border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Sitemap (vista previa, producción)</h2><ul class="font-mono text-xs" data-testid="sitemap-preview"><li v-for="u in sitemap" :key="u">{{ u }}</li></ul><p class="mt-2 text-xs text-muted">Excluye admin, cuenta, checkout, borradores y archivados. robots.txt demo: Disallow /.</p></section>
+          <section class="rounded-[20px] border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Redirecciones declaradas</h2><p v-for="r in res.data.value?.redirects" :key="r.id" class="font-mono text-xs">{{ r.from }} → {{ r.to }} (pendiente de backend)</p><p v-if="!res.data.value?.redirects.length" class="text-muted">Ninguna</p></section>
         </div>
       </template>
     </AsyncView>

@@ -1,3 +1,4 @@
+import { createError, defineNuxtRouteMiddleware, navigateTo, useNuxtApp } from '#imports'
 import { hasCapability } from '~/core/config/capabilities'
 import { useSessionStore } from '~/stores/session'
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { definePageMeta, useCommerce, usePermissions, useResource, useSeoMeta } from '#imports'
 import { formatMoney } from '~/core/utils/money'
 import { dayKey, formatDateTime } from '~/core/utils/format'
 import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '~/features/orders/domain/order'
@@ -36,7 +37,7 @@ const kpi = useResource(() => (can('analytics.read') ? services.admin.analytics(
         </AsyncView>
       </section>
       <section><h2 class="mb-3 font-semibold">Alertas de stock</h2>
-        <ul class="divide-y divide-line rounded-lg border border-line bg-surface text-sm" data-testid="dashboard-low-stock">
+        <ul class="divide-y divide-line rounded-[20px] border border-line bg-surface text-sm" data-testid="dashboard-low-stock">
           <li v-for="x in dash.data.value?.lowStock" :key="x.variant.id" class="flex items-center justify-between gap-2 px-4 py-3"><span><span class="font-medium">{{ x.product.name }}</span><span class="block font-mono text-xs text-muted">{{ x.variant.sku }}</span></span><StatusBadge :tone="available(x.pos) <= 0 ? 'danger' : 'warning'" :label="available(x.pos) <= 0 ? 'Agotado' : `${available(x.pos)} disp.`" /></li>
           <li v-if="!dash.data.value?.lowStock.length" class="px-4 py-6 text-center text-muted">Sin alertas</li>
         </ul>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, definePageMeta, reactive, ref, useAppError, useCommerce, usePermissions, useResource, useSeoMeta, useToast } from '#imports'
 import { available, stockLevel } from '~/features/inventory/domain/inventory'
 definePageMeta({ layout: 'admin', middleware: ['admin-auth'] })
 useSeoMeta({ title: 'Inventario' })

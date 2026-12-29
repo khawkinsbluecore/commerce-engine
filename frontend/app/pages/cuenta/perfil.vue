@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { definePageMeta, onMounted, ref, useAppError, useCommerce, useSeoMeta, useToast } from '#imports'
 import { PANAMA_AREAS } from '~/features/shipping/domain/shipping'
 import type { Customer } from '~/features/customers/domain/customer'
 definePageMeta({ layout: 'account', middleware: ['customer-auth'] })

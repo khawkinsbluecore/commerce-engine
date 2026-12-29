@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { definePageMeta, navigateTo, ref, useAppError, useCommerce, useResource, useRoute, useSeoMeta } from '#imports'
 import { safeInternalPath } from '~/core/utils/format'
 import { useSessionStore } from '~/stores/session'
 definePageMeta({ layout: 'auth' })

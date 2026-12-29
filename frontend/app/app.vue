@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useHead } from '#imports'
 useHead({ titleTemplate: t => (t ? `${t} · Demo Cartref` : 'Cartref Commerce Engine (demo)') })
 </script>
 

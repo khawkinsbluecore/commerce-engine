@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { reactive, ref, useAppError, useCapabilities, useCommerce, useResource, useToast } from '#imports'
+import { defineProps } from 'vue'
 import { formatDateTime } from '~/core/utils/format'
 import { CAPABILITY_LABELS, CAPABILITIES } from '~/core/config/capabilities'
 import { PERMISSIONS, PERMISSION_LABELS, type Role, type StaffUser } from '~/features/security/domain/security'
@@ -37,11 +39,11 @@ async function decide(id: string) { const d = decision[id]; if (!d) return; try 
     <AsyncView :pending="res.pending.value && !res.data.value" :error="res.error.value" @retry="res.refresh">
       <div v-if="view === 'overview' && res.data.value" class="grid gap-4 md:grid-cols-2" data-testid="security-overview">
         <InlineAlert tone="warning" title="Sesión demo" class="md:col-span-2">Selector de personas ficticias, sin contraseñas. Expira a los 30 minutos. No usar como ejemplo de autenticación segura.</InlineAlert>
-        <section class="rounded-lg border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Capacidades del perfil {{ res.data.value.profile }}</h2><ul><li v-for="c in CAPABILITIES" :key="c" class="flex justify-between py-0.5"><span>{{ CAPABILITY_LABELS[c] }}</span><StatusBadge :tone="res.data.value.capabilities.resolved[c] ? 'success' : 'neutral'" :label="res.data.value.capabilities.resolved[c] ? 'Sí' : 'No'" /></li></ul></section>
-        <section class="rounded-lg border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Políticas versionadas</h2><p>Términos {{ res.data.value.policyVersions.terms }} · Privacidad {{ res.data.value.policyVersions.privacy }} · Devoluciones {{ res.data.value.policyVersions.returns }}</p><p class="mt-2">Responsable: {{ res.data.value.merchant.legalName }} · {{ res.data.value.merchant.privacyContact }}</p><p class="mt-2">{{ res.data.value.users.length }} usuarios · {{ res.data.value.roles.length }} roles</p></section>
+        <section class="rounded-[20px] border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Capacidades del perfil {{ res.data.value.profile }}</h2><ul><li v-for="c in CAPABILITIES" :key="c" class="flex justify-between py-0.5"><span>{{ CAPABILITY_LABELS[c] }}</span><StatusBadge :tone="res.data.value.capabilities.resolved[c] ? 'success' : 'neutral'" :label="res.data.value.capabilities.resolved[c] ? 'Sí' : 'No'" /></li></ul></section>
+        <section class="rounded-[20px] border border-line bg-surface p-5 text-sm"><h2 class="mb-2 font-semibold">Políticas versionadas</h2><p>Términos {{ res.data.value.policyVersions.terms }} · Privacidad {{ res.data.value.policyVersions.privacy }} · Devoluciones {{ res.data.value.policyVersions.returns }}</p><p class="mt-2">Responsable: {{ res.data.value.merchant.legalName }} · {{ res.data.value.merchant.privacyContact }}</p><p class="mt-2">{{ res.data.value.users.length }} usuarios · {{ res.data.value.roles.length }} roles</p></section>
       </div>
       <div v-else-if="view === 'users' && res.data.value" class="space-y-3" data-testid="users-table">
-        <div v-for="u in res.data.value.users" :key="u.id" class="grid items-end gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4"><p class="text-sm"><span class="font-medium">{{ u.name }}</span><span class="block font-mono text-xs text-muted">{{ u.email }}</span></p>
+        <div v-for="u in res.data.value.users" :key="u.id" class="grid items-end gap-3 rounded-[20px] border border-line bg-surface p-4 sm:grid-cols-4"><p class="text-sm"><span class="font-medium">{{ u.name }}</span><span class="block font-mono text-xs text-muted">{{ u.email }}</span></p>
           <SelectField v-model="u.roleId" label="Rol" :options="res.data.value.roles.map((r: Role) => ({ value: r.id, label: r.name }))" :testid="`user-role-${u.id}`" />
           <SelectField v-model="u.status" label="Estado" :options="[{ value: 'active', label: 'Activo' }, { value: 'invited', label: 'Invitado' }, { value: 'disabled', label: 'Deshabilitado' }]" />
           <AppButton variant="secondary" :data-testid="`user-save-${u.id}`" @click="saveUser(u)">Guardar</AppButton></div>
@@ -53,7 +55,7 @@ async function decide(id: string) { const d = decision[id]; if (!d) return; try 
       </div>
       <div v-else-if="view === 'roles' && res.data.value" data-testid="permission-matrix">
         <InlineAlert v-if="!has('security.granularRoles')" tone="info" class="mb-3">Perfil Commerce: roles predefinidos de solo lectura. La edición granular requiere E-commerce.</InlineAlert>
-        <div class="overflow-x-auto rounded-lg border border-line bg-surface" role="region" aria-label="Matriz de permisos" tabindex="0"><table class="w-full min-w-[720px] text-xs"><thead><tr><th scope="col" class="p-2 text-left">Permiso</th><th v-for="r in res.data.value" :key="r.id" scope="col" class="p-2">{{ r.name }}</th></tr></thead>
+        <div class="overflow-x-auto rounded-[20px] border border-line bg-surface" role="region" aria-label="Matriz de permisos" tabindex="0"><table class="w-full min-w-[720px] text-xs"><thead><tr><th scope="col" class="p-2 text-left">Permiso</th><th v-for="r in res.data.value" :key="r.id" scope="col" class="p-2">{{ r.name }}</th></tr></thead>
           <tbody><tr v-for="p in PERMISSIONS" :key="p" class="border-t border-line"><th scope="row" class="p-2 text-left font-normal">{{ PERMISSION_LABELS[p] }}</th><td v-for="r in res.data.value" :key="r.id" class="p-2 text-center"><input type="checkbox" class="size-4" :checked="r.permissions.includes(p)" :disabled="!has('security.granularRoles') || r.id === 'role_owner'" :aria-label="`${r.name}: ${PERMISSION_LABELS[p]}`" @change="togglePerm(r, p)"></td></tr></tbody></table></div>
       </div>
       <div v-if="view === 'activity'" class="grid gap-3 sm:grid-cols-4" data-testid="audit-filters">
@@ -69,7 +71,7 @@ async function decide(id: string) { const d = decision[id]; if (!d) return; try 
       </DataTable>
       <div v-else-if="view === 'privacy'" class="space-y-3" data-testid="privacy-requests">
         <StateBlock v-if="!res.data.value?.length" title="Sin solicitudes de derechos" />
-        <div v-for="r in res.data.value" :key="r.id" class="rounded-lg border border-line bg-surface p-4 text-sm">
+        <div v-for="r in res.data.value" :key="r.id" class="rounded-[20px] border border-line bg-surface p-4 text-sm">
           <p class="font-medium">{{ PRIVACY_TYPE_LABELS[r.type as keyof typeof PRIVACY_TYPE_LABELS] }} · {{ r.requesterMasked }} · {{ r.channel === 'cuenta' ? 'Cuenta' : 'Formulario público' }} <StatusBadge tone="info" :label="PRIVACY_STATUS_LABELS[r.status as PrivacyRequestStatus]" /></p>
           <p class="text-muted">{{ r.details }} · Revisar antes de {{ formatDateTime(r.reviewBy) }}</p>
           <div class="mt-2 grid items-end gap-2 sm:grid-cols-[180px_1fr_auto]" @focusin="decision[r.id] ??= { status: 'in_review', note: '' }">

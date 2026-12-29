@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defineProps } from 'vue'
 import { formatMoney } from '~/core/utils/money'
 import type { Quote } from '~/features/checkout/domain/quote'
 defineProps<{ quote: Quote | null; loading?: boolean }>()

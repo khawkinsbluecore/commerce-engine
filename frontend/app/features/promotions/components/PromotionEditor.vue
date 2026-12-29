@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, navigateTo, onMounted, ref, useAppError, useCapabilities, useCommerce, useResource, useToast, useUnsavedGuard } from '#imports'
+import { defineProps } from 'vue'
 import { formatMoney, parseMoneyInput, toMoneyInput } from '~/core/utils/money'
 import { evaluatePromotion, ELIGIBILITY_MESSAGES, type Promotion } from '~/features/promotions/domain/promotion'
 const props = defineProps<{ promotionId?: string }>()
@@ -39,7 +41,7 @@ async function save() { const b = build(); if (!b) return; errors.value = {}; tr
 <template>
   <form v-if="p" class="max-w-3xl space-y-5" novalidate data-testid="promotion-form" @submit.prevent="save">
     <PageHeader :title="promotionId ? p.name : 'Nueva promoción'"><AppButton variant="secondary" to="/admin/promociones">Volver</AppButton><AppButton type="submit" data-testid="promotion-save">Guardar</AppButton></PageHeader>
-    <div class="grid gap-4 rounded-lg border border-line bg-surface p-5 sm:grid-cols-2">
+    <div class="grid gap-4 rounded-[20px] border border-line bg-surface p-5 sm:grid-cols-2">
       <TextField v-model="p.name" label="Nombre" required :error="errors.name" testid="promotion-name" />
       <CheckboxField v-if="has('promotions.advancedRules')" v-model="p.automatic" label="Automática (sin código)" :error="errors.automatic" testid="promotion-automatic" />
       <TextField v-if="!p.automatic" :model-value="p.code ?? ''" label="Código de cupón" :error="errors.code" testid="promotion-code" @update:model-value="v => (p!.code = v.toUpperCase())" />
@@ -51,7 +53,7 @@ async function save() { const b = build(); if (!b) return; errors.value = {}; tr
       <TextField v-if="has('promotions.advancedRules')" v-model="limitText" label="Límite de usos (opcional)" inputmode="numeric" />
       <SelectField v-model="p.status" label="Estado" :options="[{ value: 'draft', label: 'Borrador' }, { value: 'active', label: 'Activa' }, { value: 'disabled', label: 'Desactivada' }]" testid="promotion-status" />
     </div>
-    <fieldset v-if="has('promotions.advancedRules')" class="space-y-3 rounded-lg border border-line bg-surface p-5"><legend class="px-1 text-sm font-semibold">Ámbito</legend>
+    <fieldset v-if="has('promotions.advancedRules')" class="space-y-3 rounded-[20px] border border-line bg-surface p-5"><legend class="px-1 text-sm font-semibold">Ámbito</legend>
       <SelectField v-model="scopeType" label="Aplica a" class="max-w-xs" :options="[{ value: 'all', label: 'Toda la tienda' }, { value: 'categories', label: 'Categorías seleccionadas' }, { value: 'products', label: 'Productos seleccionados' }]" testid="promotion-scope-type" />
       <template v-if="scopeType === 'products'"><CheckboxField v-for="x in products.data.value?.items.filter(x => x.status !== 'archived')" :key="x.id" :model-value="scopeIds.includes(x.id)" :label="x.name" :testid="`promotion-scope-product-${x.slug}`" @update:model-value="v => (scopeIds = v ? [...scopeIds, x.id] : scopeIds.filter(y => y !== x.id))" /></template>
       <template v-else-if="scopeType === 'categories'"><CheckboxField v-for="c in cats.data.value" :key="c.id" :model-value="scopeIds.includes(c.id)" :label="c.name" @update:model-value="v => (scopeIds = v ? [...scopeIds, c.id] : scopeIds.filter(x => x !== c.id))" /></template>

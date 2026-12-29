@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed, ref, useAppError, useAssets, useCommerce, usePermissions, useResource, useToast } from '#imports'
+import { defineProps } from 'vue'
 import { slugify } from '~/core/utils/format'
 import type { Category, Collection } from '~/features/products/domain/product'
 const props = defineProps<{ kind: 'category' | 'collection' }>()

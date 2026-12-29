@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from '#imports'
+import { defineProps } from 'vue'
 import { CheckCircle2, AlertTriangle, XCircle, Circle, Clock } from 'lucide-vue-next'
 type Tone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
 const props = defineProps<{ tone: Tone; label: string; testid?: string }>()

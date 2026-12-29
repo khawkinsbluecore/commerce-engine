@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defineModel, defineProps, withDefaults } from 'vue'
 import { Minus, Plus } from 'lucide-vue-next'
 const model = defineModel<number>({ required: true })
 const props = withDefaults(defineProps<{ min?: number; max?: number; label?: string; testid?: string }>(), { min: 1, max: 20, label: 'Cantidad' })

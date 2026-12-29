@@ -1,6 +1,6 @@
 import { AppError } from '~/core/errors/app-error'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type WatchSource } from 'vue'
-import { createError, navigateTo, onBeforeRouteLeave, useCookie, useNuxtApp, useRoute } from '#imports'
+import { createError, navigateTo, onBeforeRouteLeave, useAsyncData, useCookie, useHead, useNuxtApp, useRoute } from '#imports'
 import { hasCapability, PROFILE_PRESETS, type Capability } from '~/core/config/capabilities'
 import { DEMO_STORE_IDS, type DemoStoreId } from '~/core/config/store-config'
 import { googleFontsHref, resolveCssVariables } from '~/features/branding/domain/brand'

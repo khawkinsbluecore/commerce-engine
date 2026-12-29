@@ -32,9 +32,10 @@ export function seedAtelierHome(baseTime: number): DemoDataset {
     config: {
       schemaVersion: 1, tenantId: 'tnt-atelier', storeId: 'atelier-demo-home', profile: 'ecommerce', name: 'Atelier Demo Home', tagline: 'Objetos serenos para habitar',
       canonicalOrigin: 'https://atelier-demo-home.example', locale: 'es-PA', currency: 'USD', timeZone: 'America/Panama',
-      brand: { logoText: 'Atelier Demo Home', colors: { bg: '#F7F6F3', surface: '#FFFFFF', surfaceSubtle: '#EFECE6', text: '#1A1C19', muted: '#5E635B', border: '#E2DFD6', primary: '#243329', primaryHover: '#162019', onPrimary: '#F7F6F3', accent: '#8C7A6B', success: '#2E6B48', warning: '#8F5106', danger: '#A22222', focus: '#243329' }, headingFont: 'Cormorant Garamond', bodyFont: 'Plus Jakarta Sans', radius: 1, buttonStyle: 'sharp', layoutPreset: 'editorial-boutique' },
+      brand: { logoText: 'Atelier Demo Home', colors: { bg: '#F0F1EE', surface: '#FFFFFF', surfaceSubtle: '#F3F4F1', text: '#1A1C19', muted: '#575C55', border: '#E1E3DD', primary: '#1F2A23', primaryHover: '#121A15', onPrimary: '#FFFFFF', accent: '#6E8466', success: '#2E6B48', warning: '#8F5106', danger: '#A22222', focus: '#4F6548' }, headingFont: 'DM Sans', bodyFont: 'DM Sans', radius: 16, buttonStyle: 'pill', layoutPreset: 'editorial-boutique' },
+      announcements: ['Envíos a todo Panamá (demo)', 'Semana del lino: −10% automático en textiles', 'Piezas hechas a mano en lotes pequeños', 'ATELIER15: 15% en cerámica desde $50'],
       capabilityOverrides: {}, paymentMethods: ['yappy'],
-      publicMerchant: { legalName: 'Atelier Demo Home, S.A. (ficticia)', tradeName: 'Atelier Demo Home', address: 'Avenida Ficticia 45, San Francisco, Ciudad de Panamá', email: 'hola@atelier-demo-home.example', phone: '+507 300-0000', operationNoticeStatus: 'registrado_demo', privacyContact: 'privacidad@atelier-demo-home.example' },
+      publicMerchant: { legalName: 'Atelier Demo Home, S.A. (ficticia)', tradeName: 'Atelier Demo Home', address: 'Avenida Ficticia 45, San Francisco, Ciudad de Panamá', email: 'hola@atelier-demo-home.example', phone: '+507 300-0000', whatsapp: '+507 6000-0002', operationNoticeStatus: 'registrado_demo', privacyContact: 'privacidad@atelier-demo-home.example' },
       policyVersions: { terms: 'T-2026.2', privacy: 'P-2026.2', returns: 'R-2026.1' },
       taxScheme: { mode: 'exclusive', label: 'Impuesto demo 5% (ficticio, no es ITBMS)', rates: { standard: 500 } },
       quoteTtlMinutes: 15, reservationTtlMinutes: 20, cartTtlDays: 30,

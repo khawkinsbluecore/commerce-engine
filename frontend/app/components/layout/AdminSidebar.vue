@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, useStoreContext } from '#imports'
 import { LayoutDashboard, ShoppingBag, CreditCard, Users, Tag, Box, FolderTree, Layers, Boxes, FileText, Palette, Image, Search, Truck, Bell, BarChart3, ShieldCheck, UserCog, Activity, Lock } from 'lucide-vue-next'
 import { can, ruleForAdminPath } from '~/features/security/domain/security'
 import { hasCapability } from '~/core/config/capabilities'
@@ -25,12 +26,12 @@ const slug = (to: string) => to.split('/').filter(Boolean).slice(1).join('-') ||
 </script>
 
 <template>
-  <nav class="px-3 py-5 text-sm text-slate-200" aria-label="Backoffice" data-testid="admin-sidebar">
-    <p class="mb-5 px-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">Cartref Engine</p>
+  <nav class="px-3 py-5 text-sm text-text" aria-label="Backoffice" data-testid="admin-sidebar">
+    <p class="mb-6 px-3 text-2xl font-bold tracking-[-0.05em] text-text">Cartref<span class="text-accent">.</span><span class="ml-2 align-middle text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Engine</span></p>
     <div v-for="g in visible" :key="g.group" class="mb-4">
-      <p class="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ g.group }}</p>
-      <NuxtLink v-for="i in g.items" :key="i.to" :to="i.to" class="flex min-h-10 items-center gap-2.5 rounded-md px-3 transition-colors hover:bg-slate-800" :exact-active-class="i.to === '/admin' || i.to === '/admin/seguridad' ? 'bg-slate-800 text-white font-medium' : ''" :active-class="i.to === '/admin' || i.to === '/admin/seguridad' ? '' : 'bg-slate-800 text-white font-medium'" :data-testid="`admin-nav-${slug(i.to)}`">
-        <component :is="i.icon" class="size-4 text-slate-400" aria-hidden="true" />{{ i.label }}
+      <p class="mb-1 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{{ g.group }}</p>
+      <NuxtLink v-for="i in g.items" :key="i.to" :to="i.to" class="group flex min-h-10 items-center gap-2.5 rounded-full px-3 font-medium text-text/80 transition-colors hover:bg-subtle hover:text-text" :exact-active-class="i.to === '/admin' || i.to === '/admin/seguridad' ? 'bg-brand-gradient !text-white [&>svg]:!text-white' : ''" :active-class="i.to === '/admin' || i.to === '/admin/seguridad' ? '' : 'bg-brand-gradient !text-white [&>svg]:!text-white'" :data-testid="`admin-nav-${slug(i.to)}`">
+        <component :is="i.icon" class="size-4 text-muted" aria-hidden="true" />{{ i.label }}
       </NuxtLink>
     </div>
   </nav>
