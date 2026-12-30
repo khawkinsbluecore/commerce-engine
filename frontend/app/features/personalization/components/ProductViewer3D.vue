@@ -2,8 +2,9 @@
 import { onBeforeUnmount, onMounted, ref, watch } from '#imports'
 import { defineEmits, defineExpose, defineProps } from 'vue'
 import type { ModelShape } from '~/features/personalization/domain/personalization'
-const props = defineProps<{ shape: ModelShape; modelUrl?: string; baseColor: string; texture: HTMLCanvasElement | null; version: number }>()
-const emit = defineEmits<{ unsupported: []; modelError: [] }>()
+import { resolveFileUrl } from '~/features/personalization/composables/localFiles'
+const props = defineProps<{ shape: ModelShape; modelUrl?: string; printMesh?: string; rotationY?: number; baseColor: string; texture: HTMLCanvasElement | null; version: number }>()
+const emit = defineEmits<{ unsupported: []; modelError: []; meshes: [names: string[]] }>()
 const host = ref<HTMLDivElement | null>(null)
 const loading = ref(true)
 type Three = typeof import('three')
@@ -47,11 +48,17 @@ function buildParametric(three: Three, map: import('three').CanvasTexture) {
 
 async function loadGlb(three: Three, url: string, map: import('three').CanvasTexture) {
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
-  const gltf = await new GLTFLoader().loadAsync(url)
+  const resolved = await resolveFileUrl(url)
+  if (!resolved) throw new Error('model file missing')
+  const gltf = await new GLTFLoader().loadAsync(resolved)
+  if (resolved !== url) URL.revokeObjectURL(resolved)
   const meshes: import('three').Mesh[] = []
   gltf.scene.traverse(o => { if ((o as import('three').Mesh).isMesh) meshes.push(o as import('three').Mesh) })
-  const target = meshes.find(m => /print|zona|label|etiqueta/i.test(m.name)) ?? meshes[0]
+  emit('meshes', meshes.map(m => m.name || '(sin nombre)'))
+  const target = (props.printMesh && meshes.find(m => m.name === props.printMesh)) || meshes.find(m => /print|zona|label|etiqueta/i.test(m.name)) || meshes[0]
+  map.flipY = false
   if (target) target.material = new three.MeshStandardMaterial({ map, roughness: 0.5 })
+  gltf.scene.rotation.y = ((props.rotationY ?? 0) * Math.PI) / 180
   const box = new three.Box3().setFromObject(gltf.scene), size = box.getSize(new three.Vector3())
   gltf.scene.scale.setScalar(3 / Math.max(size.x, size.y, size.z))
   const box2 = new three.Box3().setFromObject(gltf.scene)

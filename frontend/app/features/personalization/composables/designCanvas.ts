@@ -57,7 +57,7 @@ export async function paintDesign(canvas: HTMLCanvasElement, tpl: Personalizatio
 }
 
 /** Reads and rasterises an uploaded logo to a small PNG (SVG is drawn as an image, never injected as markup). */
-export async function prepareLogo(file: File): Promise<{ dataUrl?: string; error?: string }> {
+export async function prepareLogo(file: File): Promise<{ dataUrl?: string; width?: number; height?: number; error?: string }> {
   if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) return { error: 'Formato no admitido. Usa PNG, JPG o SVG.' }
   if (file.size > 10 * 1024 * 1024) return { error: 'El archivo supera 10 MB.' }
   const url = URL.createObjectURL(file)
@@ -68,6 +68,35 @@ export async function prepareLogo(file: File): Promise<{ dataUrl?: string; error
     const s = Math.min(1, 512 / longest)
     const cv = document.createElement('canvas'); cv.width = Math.round((img.naturalWidth || 512) * s); cv.height = Math.round((img.naturalHeight || 512) * s)
     cv.getContext('2d')!.drawImage(img, 0, 0, cv.width, cv.height)
-    return { dataUrl: cv.toDataURL('image/png') }
+    return { dataUrl: cv.toDataURL('image/png'), width: img.naturalWidth || 512, height: img.naturalHeight || 512 }
   } catch { return { error: 'No pudimos leer el archivo. Prueba con otro.' } } finally { URL.revokeObjectURL(url); images.delete(url) }
+}
+
+export interface ElementSpec { xMm: number; yMm: number; wMm: number; hMm: number; fontPt?: number }
+const r1 = (n: number) => Math.round(n * 10) / 10
+let measureCtx: CanvasRenderingContext2D | null = null
+
+/** Real-world size and centre position (from the zone's top-left corner) of one element, mirroring drawElement. */
+export function elementSpec(e: DesignElement, z: Zone): ElementSpec {
+  const base = { xMm: r1(e.x * z.widthMm), yMm: r1(e.y * z.heightMm) }
+  if (e.type === 'text' || e.type === 'initials') {
+    const sizeMm = z.heightMm * (e.type === 'initials' ? 0.55 : 0.32) * e.scale
+    measureCtx ??= document.createElement('canvas').getContext('2d')
+    let ratio = 0.6 * (e.text ?? '').length
+    if (measureCtx) { measureCtx.font = `${e.font === 'Bebas Neue' || e.type === 'initials' ? 700 : 600} 100px "${e.font ?? 'DM Sans'}", sans-serif`; ratio = measureCtx.measureText(e.text ?? '').width / 100 }
+    return { ...base, wMm: r1(Math.min(ratio * sizeMm, z.widthMm * 0.96)), hMm: r1(sizeMm * 0.75), fontPt: r1(sizeMm * 2.835) }
+  }
+  if (e.type === 'icon') { const s = r1(z.heightMm * 0.7 * e.scale * (20 / 24)); return { ...base, wMm: s, hMm: s } }
+  const lw = e.logoW ?? 1, lh = e.logoH ?? 1, s = Math.min((z.widthMm * e.scale) / lw, (z.heightMm * e.scale) / lh)
+  return { ...base, wMm: r1(lw * s), hMm: r1(lh * s) }
+}
+
+/** Flat render of one zone at production proportions (laser shown light-on-dark so it stays readable). */
+export async function renderZone(tpl: PersonalizationTemplate, elements: DesignElement[], zone: Zone): Promise<string> {
+  const full = document.createElement('canvas')
+  await paintDesign(full, tpl, elements, tpl.technique === 'laser' ? '#2B2B2E' : '#FFFFFF')
+  const r = zoneRect(zone, full.width, full.height), out = document.createElement('canvas')
+  out.width = Math.round(r.w); out.height = Math.round(r.h)
+  out.getContext('2d')!.drawImage(full, r.x, r.y, r.w, r.h, 0, 0, out.width, out.height)
+  return out.toDataURL('image/png')
 }

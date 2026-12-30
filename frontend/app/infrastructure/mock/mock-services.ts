@@ -442,7 +442,7 @@ export function createMockServices(deps: MockServiceDeps) {
           db.personalization.rules = structuredClone(r); appendAudit(ctx(), 'personalization.rules_updated', 'precios'); return db.personalization.rules
         }, { perm: 'products.write', mutate: true }),
         saveTemplate: (t: PersonalizationTemplate) => run(() => {
-          if (t.modelUrl && !/^(https:\/\/|blob:)/.test(t.modelUrl)) throw new AppError('VALIDATION', 'El modelo 3D debe ser una URL https o un archivo subido.')
+          if (t.modelUrl && !/^(https:\/\/|local:)/.test(t.modelUrl)) throw new AppError('VALIDATION', 'El modelo 3D debe ser una URL https o un archivo subido.')
           if (!t.zones.length || t.zones.some(z => !z.name.trim() || z.maxChars < 1 || z.maxChars > 40)) throw new AppError('VALIDATION', 'Cada zona necesita nombre y un máximo de 1 a 40 caracteres.')
           const i = db.personalization.templates.findIndex(x => x.productId === t.productId)
           if (i >= 0) db.personalization.templates[i] = structuredClone(t); else db.personalization.templates.push(structuredClone(t))

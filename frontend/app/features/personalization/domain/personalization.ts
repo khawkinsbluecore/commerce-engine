@@ -5,9 +5,9 @@ export type Technique = 'laser' | 'print' | 'label'
 export type ModelShape = 'mug' | 'tumbler' | 'bag'
 
 export interface Zone { id: string; name: string; widthMm: number; heightMm: number; maxChars: number; allowed: ElementType[]; u0: number; u1: number; v0: number; v1: number }
-export interface PersonalizationTemplate { productId: string; enabled: boolean; technique: Technique; shape: ModelShape; modelUrl?: string; zones: Zone[]; fonts: string[]; leadTimeDays: number }
+export interface PersonalizationTemplate { productId: string; enabled: boolean; technique: Technique; shape: ModelShape; modelUrl?: string; modelName?: string; printMesh?: string; modelRotationY?: number; zones: Zone[]; fonts: string[]; leadTimeDays: number }
 export interface PriceRules { textMinor: Minor; iconMinor: Minor; comboMinor: Minor; extraZoneMinor: Minor; logoMinor: Minor; artReviewMinor: Minor; artReviewFreeFrom: number; volume: { min: number; bps: number }[]; quoteFrom: number }
-export interface DesignElement { id: string; type: ElementType; zoneId: string; x: number; y: number; scale: number; rotation: number; text?: string; font?: string; color?: string; iconId?: string; logoDataUrl?: string }
+export interface DesignElement { id: string; type: ElementType; zoneId: string; x: number; y: number; scale: number; rotation: number; text?: string; font?: string; color?: string; iconId?: string; logoDataUrl?: string; logoFileId?: string; logoName?: string; logoW?: number; logoH?: number }
 export interface Design { id: string; productId: string; variantId: string; elements: DesignElement[]; previewDataUrl?: string; unitMinor: Minor; summary: string; hasLogo: boolean; createdAt: string }
 export type ProductionStatus = 'art_review' | 'proof_sent' | 'approved' | 'in_production' | 'ready' | 'rejected'
 export interface ProductionJob { id: string; orderId: string; orderNumber: string; designId: string; productName: string; variantLabel: string; quantity: number; status: ProductionStatus; note?: string; dueDate: string; updatedAt: string }

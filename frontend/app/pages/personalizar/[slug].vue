@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, navigateTo, onMounted, reactive, ref, useAppError, useCommerce, useHead, useRoute, useSeoMeta, useToast, watch } from '#imports'
-import { Image as ImageIcon, RotateCcw, Shapes, Trash2, Type, Upload } from 'lucide-vue-next'
+import { Copy, Image as ImageIcon, MessageCircle, RotateCcw, Share2, Shapes, Trash2, Type, Upload } from 'lucide-vue-next'
 import { formatMoney } from '~/core/utils/money'
 import { designBaseUnitMinor, ELEMENT_LABELS, ICONS, TECHNIQUE_LABELS, unitForQuantity, validateDesign, volumeBps, type DesignElement, type ElementType, type PersonalizationTemplate, type PriceRules } from '~/features/personalization/domain/personalization'
 import { paintDesign, prepareLogo } from '~/features/personalization/composables/designCanvas'
+import { putFile } from '~/features/personalization/composables/localFiles'
+import { decodeDesign, encodeDesign } from '~/features/personalization/composables/shareDesign'
 import { useCartStore } from '~/stores/cart'
 const route = useRoute()
 const slug = String(route.params.slug)
@@ -29,6 +31,7 @@ const viewer = ref<{ setView: (v: 'front' | 'back' | 'side') => void; snapshot: 
 const texture = ref<HTMLCanvasElement | null>(null)
 const version = ref(0)
 const logoError = ref('')
+const share = reactive({ open: false, url: '', droppedLogos: false, busy: false, fromLink: false })
 const b2b = reactive({ open: false, company: '', contactName: '', email: '', notes: '', sent: false })
 useHead({ link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600&family=Playfair+Display:wght@600&family=Space+Mono:wght@700&display=swap' }] })
 
@@ -60,6 +63,12 @@ onMounted(async () => {
       const d = await services.storefront.design(route.query.diseno).catch(() => null)
       if (d && d.productId === p.product.id) { elements.value = structuredClone(d.elements); variantId.value = d.variantId; qty.value = editingLine.value?.quantity ?? 1 }
     }
+    const code = location.hash.startsWith('#d=') ? location.hash.slice(3) : ''
+    if (code && typeof route.query.diseno !== 'string') {
+      const shared = await decodeDesign(code)
+      if (shared) { elements.value = shared.elements.filter(e => cfg.template.zones.some(z => z.id === e.zoneId)); if (p.product.variants.some(v => v.id === shared.variantId && v.active)) variantId.value = shared.variantId; share.fromLink = true }
+      else toast.push('El enlace del diseño no es válido; empieza uno nuevo.', 'warning')
+    }
     texture.value = document.createElement('canvas')
     await Promise.all(cfg.template.fonts.map(f => document.fonts.load(`600 40px "${f}"`).catch(() => null)))
     await repaint()
@@ -77,7 +86,9 @@ async function onLogo(e: Event) {
   const input = e.target as HTMLInputElement, file = input.files?.[0]; input.value = ''
   if (!file) return
   const r = await prepareLogo(file); logoError.value = r.error ?? ''
-  if (r.dataUrl) add('logo', { logoDataUrl: r.dataUrl, scale: 0.7 })
+  if (!r.dataUrl) return
+  const logoFileId = await putFile(file, file.name).catch(() => undefined)
+  add('logo', { logoDataUrl: r.dataUrl, logoFileId, logoName: file.name, logoW: r.width, logoH: r.height, scale: 0.7 })
 }
 function move(id: string, x: number, y: number) { const el = elements.value.find(e => e.id === id); if (el) Object.assign(el, { x, y }) }
 function removeSelected() { elements.value = elements.value.filter(e => e.id !== selectedId.value); selectedId.value = undefined }
@@ -96,6 +107,19 @@ async function addToCart() {
     navigateTo('/carrito')
   } catch (e) { report(e) } finally { busy.value = false }
 }
+async function openShare() {
+  if (share.busy || !variant.value || !elements.value.length) return
+  share.busy = true
+  try {
+    const { code, droppedLogos } = await encodeDesign(variant.value.id, JSON.parse(JSON.stringify(elements.value)) as DesignElement[])
+    share.url = `${location.origin}/personalizar/${slug}#d=${code}`; share.droppedLogos = droppedLogos; share.open = true
+  } catch (e) { report(e) } finally { share.busy = false }
+}
+const shareText = computed(() => `Mira mi diseño de ${product.value?.name ?? 'producto'} personalizado: ${share.url}`)
+const whatsappUrl = computed(() => `https://wa.me/?text=${encodeURIComponent(shareText.value)}`)
+async function copyShare() { try { await navigator.clipboard.writeText(share.url); toast.push('Enlace copiado', 'success') } catch { toast.push('No pudimos copiar; mantén presionado el enlace para copiarlo.', 'warning') } }
+async function nativeShare() { try { await navigator.share({ title: product.value?.name, text: shareText.value }) } catch { /* cancelled */ } }
+const canNativeShare = computed(() => import.meta.client && typeof navigator.share === 'function')
 async function sendQuote() {
   try { await services.storefront.requestB2BQuote({ company: b2b.company, contactName: b2b.contactName, email: b2b.email, productId: product.value!.id, quantity: qty.value, notes: b2b.notes }); b2b.sent = true; toast.push('Solicitud de cotización enviada (demo)', 'success') } catch (e) { report(e) }
 }
@@ -107,7 +131,7 @@ async function sendQuote() {
     <div v-else-if="product && tpl" class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" data-testid="personalizer">
       <section class="lg:sticky lg:top-28 lg:self-start" aria-label="Vista previa">
         <div class="relative h-[420px] overflow-hidden rounded-[24px] bg-gradient-to-b from-subtle to-surface sm:h-[560px]">
-          <ClientOnly><ProductViewer3D v-if="!no3d" ref="viewer" :shape="tpl.shape" :model-url="tpl.modelUrl" :base-color="baseColor" :texture="texture" :version="version" @unsupported="no3d = true" @model-error="toast.push('No pudimos abrir el modelo 3D; mostramos una forma aproximada.', 'warning')" /></ClientOnly>
+          <ClientOnly><ProductViewer3D v-if="!no3d" ref="viewer" :shape="tpl.shape" :model-url="tpl.modelUrl" :print-mesh="tpl.printMesh" :rotation-y="tpl.modelRotationY" :base-color="baseColor" :texture="texture" :version="version" @unsupported="no3d = true" @model-error="toast.push('No pudimos abrir el modelo 3D; mostramos una forma aproximada.', 'warning')" /></ClientOnly>
           <div v-if="no3d" class="grid h-full place-items-center p-6" data-testid="viewer-2d"><img v-if="version" :key="version" :src="texture?.toDataURL()" alt="Vista plana de tu diseño" class="max-h-full rounded-xl shadow"></div>
           <div class="glass absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1 [--b-surface:rgba(255,255,255,.75)]" role="group" aria-label="Vistas">
             <button v-for="v in ([['front', 'Frente'], ['side', 'Lado'], ['back', 'Atrás']] as const)" :key="v[0]" type="button" class="rounded-full px-4 py-2 text-xs font-bold text-text hover:bg-white" :data-testid="`view-${v[0]}`" @click="viewer?.setView(v[0])">{{ v[1] }}</button>
@@ -118,6 +142,7 @@ async function sendQuote() {
       </section>
 
       <section class="space-y-6" aria-label="Opciones de personalización">
+        <InlineAlert v-if="share.fromLink" tone="info" testid="shared-design-banner">Abriste un diseño compartido. Puedes comprarlo así o cambiar lo que quieras.</InlineAlert>
         <div>
           <p class="text-xs font-bold uppercase tracking-[0.2em] text-accent">{{ TECHNIQUE_LABELS[tpl.technique] }}</p>
           <h1 class="mt-1 text-4xl font-bold text-text sm:text-5xl">{{ product.name }}</h1>
@@ -167,6 +192,19 @@ async function sendQuote() {
           </dl>
           <p v-if="rules && hasLogo" class="text-xs text-muted">Los logos pasan por revisión de arte antes de producir. Desde {{ rules.artReviewFreeFrom }} unidades la revisión es gratis.</p>
           <ul v-if="errors.length && elements.length" class="space-y-1 text-xs text-danger" role="alert" data-testid="studio-errors"><li v-for="e in errors" :key="e">{{ e }}</li></ul>
+          <div class="rounded-2xl bg-subtle p-3" data-testid="studio-share">
+            <button type="button" class="inline-flex items-center gap-2 text-sm font-semibold" :disabled="!elements.length || share.busy" data-testid="share-open" @click="openShare"><Share2 class="size-4" aria-hidden="true" />{{ share.busy ? 'Preparando enlace…' : 'Compartir este diseño' }}</button>
+            <div v-if="share.open" class="mt-3 space-y-2" data-testid="share-panel">
+              <p class="text-xs text-muted">Quien abra el enlace verá este diseño en 3D y podrá comprarlo tal cual, desde cualquier celular.</p>
+              <div class="flex flex-wrap gap-2">
+                <a :href="whatsappUrl" target="_blank" rel="noopener" class="inline-flex min-h-9 items-center gap-2 rounded-pill bg-[#25D366] px-4 text-sm font-bold text-white" data-testid="share-whatsapp"><MessageCircle class="size-4" aria-hidden="true" />Enviar por WhatsApp</a>
+                <AppButton size="sm" variant="secondary" data-testid="share-copy" @click="copyShare"><Copy class="size-4" aria-hidden="true" />Copiar enlace</AppButton>
+                <AppButton v-if="canNativeShare" size="sm" variant="ghost" data-testid="share-native" @click="nativeShare">Más opciones</AppButton>
+              </div>
+              <input :value="share.url" readonly aria-label="Enlace del diseño" class="w-full truncate rounded-xl border border-line bg-surface px-3 py-2 text-xs" data-testid="share-url" @focus="e => (e.target as HTMLInputElement).select()">
+              <p v-if="share.droppedLogos" class="text-xs text-warning" data-testid="share-dropped-logos">Tu logo es muy pesado para el enlace: quien lo abra deberá subirlo de nuevo.</p>
+            </div>
+          </div>
           <CheckboxField v-model="accepted" label="Entiendo que el resultado puede variar levemente y que los productos personalizados no admiten devolución salvo defecto." testid="studio-accept" />
           <AppButton v-if="!needsQuote" block :disabled="busy || !!errors.length || !accepted || available <= 0" data-testid="studio-add-to-cart" @click="addToCart">{{ available <= 0 ? 'Agotado' : route.query.linea ? 'Guardar cambios del diseño' : 'Agregar al carrito' }}</AppButton>
           <p v-else class="text-sm font-semibold text-text">Para {{ rules?.quoteFrom }} unidades o más preparamos una cotización.</p>

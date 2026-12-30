@@ -2,6 +2,7 @@
 import { computed, definePageMeta, ref, useAppError, useCommerce, usePermissions, useResource, useSeoMeta, useToast, watch } from '#imports'
 import { formatMoney, parseMoneyInput } from '~/core/utils/money'
 import { formatDate } from '~/core/utils/format'
+import { LOCAL_PREFIX, putFile } from '~/features/personalization/composables/localFiles'
 import { ELEMENT_LABELS, PRODUCTION_LABELS, PRODUCTION_NEXT, TECHNIQUE_LABELS, type PersonalizationTemplate, type PriceRules, type ProductionStatus } from '~/features/personalization/domain/personalization'
 definePageMeta({ layout: 'admin', middleware: ['admin-auth'] })
 useSeoMeta({ title: 'Personalización' })
@@ -33,7 +34,15 @@ function saveRules() {
   act(() => services.admin.personalization.saveRules({ ...(parsed as Record<string, number>), volume: vol.value.map(v => ({ min: v.min, bps: Math.round(v.pct * 100) })), artReviewFreeFrom: freeFrom.value, quoteFrom: quoteFrom.value } as PriceRules), 'Precios de personalización guardados')
 }
 const productName = (id: string) => cfg.data.value?.products.find(p => p.id === id)?.name ?? id
-function onModel(t: PersonalizationTemplate, e: Event) { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; if (!/\.glb$/i.test(f.name) || f.size > 25 * 1024 * 1024) { toast.push('Sube un archivo .glb de hasta 25 MB.', 'warning'); return } t.modelUrl = URL.createObjectURL(f); toast.push('Modelo cargado para esta sesión. Guarda la plantilla para usarlo en la tienda.', 'info') }
+const meshes = ref<Record<string, string[]>>({})
+const previewOpen = ref<Record<string, boolean>>({})
+async function onModel(t: PersonalizationTemplate, e: Event) {
+  const input = e.target as HTMLInputElement, f = input.files?.[0]; input.value = ''
+  if (!f) return
+  if (!/\.glb$/i.test(f.name) || f.size > 25 * 1024 * 1024) { toast.push('Sube un archivo .glb de hasta 25 MB.', 'warning'); return }
+  try { t.modelUrl = `${LOCAL_PREFIX}${await putFile(f, f.name)}`; t.modelName = f.name; t.printMesh = undefined; previewOpen.value[t.productId] = true; toast.push('Modelo cargado. Revisa la vista previa y guarda la plantilla.', 'info') } catch (err) { report(err) }
+}
+function clearModel(t: PersonalizationTemplate) { t.modelUrl = undefined; t.modelName = undefined; t.printMesh = undefined; meshes.value[t.productId] = [] }
 const tabs = computed(() => [['jobs', `Producción (${jobs.data.value?.length ?? 0})`], ['prices', 'Precios'], ['templates', 'Productos y zonas'], ['quotes', `Cotizaciones (${quotes.data.value?.length ?? 0})`]] as const)
 </script>
 
@@ -54,6 +63,7 @@ const tabs = computed(() => [['jobs', `Producción (${jobs.data.value?.length ??
               <p class="font-bold"><NuxtLink :to="`/admin/pedidos/${j.orderId}`" class="hover:underline">{{ j.orderNumber }}</NuxtLink> · {{ j.quantity }} × {{ j.productName }} ({{ j.variantLabel }})</p>
               <p class="mt-1 text-muted">{{ j.design?.summary }}</p>
               <p class="mt-1 text-xs text-muted">Entrega de producción: {{ formatDate(j.dueDate) }}<template v-if="j.note"> · Nota: {{ j.note }}</template></p>
+              <NuxtLink :to="`/admin/personalizacion/ficha/${j.orderId}`" class="mt-2 inline-flex text-xs font-semibold underline underline-offset-4" :data-testid="`job-sheet-${j.id}`">Ficha de taller (medidas y PDF)</NuxtLink>
               <div v-if="j.design?.elements.some(e => e.type === 'logo')" class="mt-2 flex gap-2"><img v-for="e in j.design.elements.filter(x => x.type === 'logo')" :key="e.id" :src="e.logoDataUrl" alt="Logo del cliente" class="h-12 rounded border border-line bg-white p-1"></div>
             </div>
             <div class="space-y-2">
@@ -85,16 +95,25 @@ const tabs = computed(() => [['jobs', `Producción (${jobs.data.value?.length ??
         <div class="grid gap-3 sm:grid-cols-3">
           <SelectField v-model="t.technique" label="Técnica" :options="Object.entries(TECHNIQUE_LABELS).map(([value, label]) => ({ value, label }))" />
           <TextField :model-value="String(t.leadTimeDays)" label="Días de producción" inputmode="numeric" @update:model-value="v => (t.leadTimeDays = Math.max(0, Number(v) || 0))" />
-          <div class="text-sm"><p class="font-semibold">Modelo 3D (.glb)</p><p class="truncate text-xs text-muted">{{ t.modelUrl ? (t.modelUrl.startsWith('blob:') ? 'Archivo de esta sesión' : t.modelUrl) : 'Forma generada automáticamente' }}</p><label class="mt-1 inline-flex cursor-pointer text-xs font-semibold underline">Subir GLB<input type="file" accept=".glb,model/gltf-binary" class="sr-only" :data-testid="`template-model-${t.productId}`" @change="onModel(t, $event)"></label><button v-if="t.modelUrl" type="button" class="ml-3 text-xs underline" @click="t.modelUrl = undefined">Quitar</button></div>
+          <div class="text-sm"><p class="font-semibold">Modelo 3D (.glb)</p><p class="truncate text-xs text-muted" :data-testid="`template-model-name-${t.productId}`">{{ t.modelUrl ? (t.modelName ?? t.modelUrl) : 'Forma generada automáticamente' }}</p><label class="mt-1 inline-flex cursor-pointer text-xs font-semibold underline">Subir GLB<input type="file" accept=".glb,model/gltf-binary" class="sr-only" :data-testid="`template-model-${t.productId}`" @change="onModel(t, $event)"></label><button v-if="t.modelUrl" type="button" class="ml-3 text-xs underline" :data-testid="`template-model-remove-${t.productId}`" @click="clearModel(t)">Quitar</button><button type="button" class="ml-3 text-xs underline" :data-testid="`template-preview-${t.productId}`" @click="previewOpen[t.productId] = !previewOpen[t.productId]">{{ previewOpen[t.productId] ? 'Ocultar vista 3D' : 'Ver en 3D' }}</button></div>
+        </div>
+        <div v-if="previewOpen[t.productId]" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_240px]">
+          <ModelPreview :tpl="t" @meshes="n => (meshes[t.productId] = n)" />
+          <div v-if="t.modelUrl" class="space-y-3">
+            <SelectField :model-value="t.printMesh ?? ''" label="Malla imprimible" placeholder="Automática" :options="(meshes[t.productId] ?? []).map(m => ({ value: m, label: m }))" :testid="`template-mesh-${t.productId}`" @update:model-value="v => (t.printMesh = v || undefined)" />
+            <TextField :model-value="String(t.modelRotationY ?? 0)" label="Girar modelo (grados)" inputmode="numeric" :testid="`template-rotation-${t.productId}`" @update:model-value="v => (t.modelRotationY = Number(v) || 0)" />
+            <p class="text-xs text-muted">Las zonas se ubican sobre el mapa UV de la malla imprimible (0–1). Ajusta la posición de cada zona abajo.</p>
+          </div>
         </div>
         <div v-for="z in t.zones" :key="z.id" class="grid gap-2 rounded-2xl bg-subtle p-3 sm:grid-cols-4">
           <TextField v-model="z.name" label="Zona" /><TextField :model-value="String(z.maxChars)" label="Máx. caracteres" inputmode="numeric" @update:model-value="v => (z.maxChars = Number(v) || 0)" />
           <TextField :model-value="String(z.widthMm)" label="Ancho (mm)" inputmode="numeric" @update:model-value="v => (z.widthMm = Number(v) || 1)" /><TextField :model-value="String(z.heightMm)" label="Alto (mm)" inputmode="numeric" @update:model-value="v => (z.heightMm = Number(v) || 1)" />
+          <TextField v-for="k in (['u0', 'u1', 'v0', 'v1'] as const)" :key="k" :model-value="String(z[k])" :label="`Posición ${k.toUpperCase()} (0–1)`" inputmode="decimal" :testid="`zone-${z.id}-${k}-${t.productId}`" @update:model-value="v => (z[k] = Math.min(1, Math.max(0, Number(v) || 0)))" />
           <div class="flex flex-wrap gap-x-4 sm:col-span-4"><CheckboxField v-for="(label, type) in ELEMENT_LABELS" :key="type" :model-value="z.allowed.includes(type)" :label="label" @update:model-value="on => (z.allowed = on ? [...z.allowed, type] : z.allowed.filter(x => x !== type))" /></div>
         </div>
         <AppButton size="sm" :disabled="!can('products.write') || busy" :data-testid="`template-save-${t.productId}`" @click="act(() => services.admin.personalization.saveTemplate(JSON.parse(JSON.stringify(t))), 'Plantilla guardada')">Guardar plantilla</AppButton>
       </article>
-      <p class="text-xs text-muted">En el GLB, nombra la malla imprimible "print" o "etiqueta" para aplicar el diseño sobre ella. Los archivos subidos aquí duran solo esta sesión de demo.</p>
+      <p class="text-xs text-muted">En el GLB, nombra la malla imprimible "print" o "etiqueta" para aplicar el diseño sobre ella. En esta demo los modelos se guardan solo en este navegador.</p>
     </section>
 
     <section v-else data-testid="perso-quotes">
