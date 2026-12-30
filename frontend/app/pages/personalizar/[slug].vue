@@ -43,6 +43,7 @@ const pUnit = computed(() => (rules.value ? unitForQuantity(baseUnit.value, qty.
 const hasLogo = computed(() => elements.value.some(e => e.type === 'logo'))
 const artFee = computed(() => (rules.value && hasLogo.value && qty.value < rules.value.artReviewFreeFrom ? rules.value.artReviewMinor : 0))
 const total = computed(() => ((variant.value?.priceMinor ?? 0) + pUnit.value) * qty.value + artFee.value)
+const editingLine = computed(() => (typeof route.query.linea === 'string' ? cart.lines.find(l => `${l.variantId}::${l.designId}` === route.query.linea) : undefined))
 const needsQuote = computed(() => !!rules.value && qty.value >= rules.value.quoteFrom)
 const available = computed(() => (variant.value ? product.value?.availability[variant.value.id] ?? 0 : 0))
 useSeoMeta({ title: () => `Personalizar ${product.value?.name ?? ''}`, robots: 'noindex' })
@@ -57,7 +58,7 @@ onMounted(async () => {
     variantId.value = typeof route.query.variante === 'string' && p.product.variants.some(v => v.id === route.query.variante) ? route.query.variante : p.product.variants.find(v => v.active)?.id ?? ''
     if (typeof route.query.diseno === 'string') {
       const d = await services.storefront.design(route.query.diseno).catch(() => null)
-      if (d && d.productId === p.product.id) { elements.value = structuredClone(d.elements); variantId.value = d.variantId }
+      if (d && d.productId === p.product.id) { elements.value = structuredClone(d.elements); variantId.value = d.variantId; qty.value = editingLine.value?.quantity ?? 1 }
     }
     texture.value = document.createElement('canvas')
     await Promise.all(cfg.template.fonts.map(f => document.fonts.load(`600 40px "${f}"`).catch(() => null)))
@@ -83,14 +84,14 @@ function removeSelected() { elements.value = elements.value.filter(e => e.id !==
 
 async function addToCart() {
   if (busy.value || !variant.value || errors.value.length || !accepted.value) return
-  if (cart.quantityOf(variant.value.id) + qty.value > available.value) { toast.push(`Solo hay ${available.value} unidades disponibles.`, 'warning'); return }
+  const own = editingLine.value?.variantId === variant.value.id ? editingLine.value.quantity : 0
+  if (cart.quantityOf(variant.value.id) - own + qty.value > available.value) { toast.push(`Solo hay ${available.value} unidades disponibles.`, 'warning'); return }
   busy.value = true
   try {
     const preview = viewer.value?.snapshot()
     const d = await services.storefront.saveDesign({ productId: product.value!.id, variantId: variant.value.id, elements: JSON.parse(JSON.stringify(elements.value)) as DesignElement[], previewDataUrl: preview && preview.length < 200_000 ? preview : undefined })
-    const line = typeof route.query.linea === 'string' ? route.query.linea : ''
-    if (line && cart.lines.some(l => `${l.variantId}::${l.designId}` === line && l.variantId === d.variantId)) cart.replaceDesign(line, d.id)
-    else cart.add(d.variantId, qty.value, variant.value.priceMinor, d.id)
+    if (editingLine.value) cart.remove(`${editingLine.value.variantId}::${editingLine.value.designId}`)
+    cart.add(d.variantId, qty.value, variant.value.priceMinor, d.id)
     toast.push('Diseño guardado y agregado al carrito', 'success')
     navigateTo('/carrito')
   } catch (e) { report(e) } finally { busy.value = false }

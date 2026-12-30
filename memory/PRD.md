@@ -24,3 +24,10 @@ P1 (iteration_3): Atelier announcement promises nationwide shipping (081), nav n
 P0: account order detail exposes staff notes (BUG-048); renamed info/legal pages SSR 404 (BUG-011); variant rename + new value loses stock (BUG-025); featured/quote not expiring reservations (BUG-016)
 P1: checkout/placeOrder doesn't enforce accepted prices (061); empty zone assignment = unrestricted (063); pickup fee shown "Gratis" (076); expired attempt can still succeed (075); cart not synced across tabs (072); media uploads lost on reload (060)
 P2: canonical override, OG meta on pages/categories, gross sales comparison, duplicate invite emails, coupon duplicate code truncation, brand preview without saving, multi-tab atomic writes
+
+## 2026-12-30 — Personalización (fases 1–3)
+- Estudio /personalizar/[slug] con visor 3D (formas paramétricas, GLB subible por producto), texto, iniciales, íconos, logo con revisión de arte, zonas, precios dinámicos y volumen, cotización B2B 100+.
+- Carrito/checkout/pedido muestran diseño y recargo; trabajos de producción se crean solo al confirmarse el pago.
+- Admin /admin/personalizacion: Producción, Precios (editables), Productos y zonas, Cotizaciones.
+- Fixes iter4: jobs tras pago, edición de línea conserva cantidad y reemplaza aunque cambie variante, migración de datos guardados bajo clave v2.
+- Pendiente: Mailchimp (conexión omitida), modelos 3D reales del usuario, almacenamiento real de logos/GLB (hoy en navegador), descuento de volumen sobre producto completo (decidir), detalle técnico completo en producción.

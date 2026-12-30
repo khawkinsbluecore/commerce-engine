@@ -49,7 +49,7 @@ export interface MockServiceDeps { storeId: DemoStoreId; clock: Clock; ids: IdGe
 
 export function createMockServices(deps: MockServiceDeps) {
   const restored = (() => {
-    const raw = deps.storage?.read(datasetKey(...keyParts()))
+    const raw = deps.storage?.read(datasetKey(...keyParts())) ?? deps.storage?.read(datasetKey(...keyParts()).replace(':v1:', ':v2:'))
     if (!raw) return null
     try {
       const parsed = JSON.parse(raw) as DemoDataset
@@ -79,6 +79,16 @@ export function createMockServices(deps: MockServiceDeps) {
     } catch { return null }
   })()
   function keyParts(): [string, string] { return [deps.storeId === 'studio-demo-cafe' ? 'tnt-studio' : 'tnt-atelier', deps.storeId] }
+  function createProductionJobs(orderId: string) {
+    const o = db.orders.find(x => x.id === orderId)
+    if (!o || o.paymentStatus !== 'succeeded') return
+    o.lines.forEach((l, i) => {
+      if (!l.personalization || db.productionJobs.some(j => j.orderId === o.id && j.id.endsWith(`-${i}`))) return
+      const tpl = db.personalization.templates.find(t => t.productId === l.productId)
+      db.productionJobs.unshift({ id: `job-${o.id}-${i}`, orderId: o.id, orderNumber: o.orderNumber, designId: l.personalization.designId, productName: l.productName, variantLabel: l.variantLabel, quantity: l.quantity, status: l.personalization.hasLogo ? 'art_review' : 'approved', dueDate: new Date(deps.clock.now().getTime() + (tpl?.leadTimeDays ?? 2) * 86_400_000).toISOString(), updatedAt: deps.clock.nowIso() })
+    })
+  }
+
   let db: DemoDataset = restored ?? seedFor(deps.storeId, deps.baseTime)
   const scenario: DemoScenario = { latencyMs: 250, networkError: false, paymentUnavailable: false, notificationFailure: false, emptyCatalog: false }
   let session: DemoSession | null = null
@@ -250,15 +260,10 @@ export function createMockServices(deps: MockServiceDeps) {
         const o = placeOrder(ctx(), input, key)
         if (!o.buyerToken) o.buyerToken = deps.ids.next('tok') + Math.random().toString(36).slice(2)
         rememberOwned(o.id, o.buyerToken)
-        o.lines.forEach((l, i) => {
-          if (!l.personalization || db.productionJobs.some(j => j.orderId === o.id && j.id.endsWith(`-${i}`))) return
-          const tpl = db.personalization.templates.find(t => t.productId === l.productId)
-          db.productionJobs.unshift({ id: `job-${o.id}-${i}`, orderId: o.id, orderNumber: o.orderNumber, designId: l.personalization.designId, productName: l.productName, variantLabel: l.variantLabel, quantity: l.quantity, status: l.personalization.hasLogo ? 'art_review' : 'approved', dueDate: new Date(deps.clock.now().getTime() + (tpl?.leadTimeDays ?? 2) * 86_400_000).toISOString(), updatedAt: deps.clock.nowIso() })
-        })
         return { id: o.id, orderNumber: o.orderNumber, totalMinor: o.totalMinor }
       }, { mutate: true }),
       startPayment: (orderId: string, key: string) => run(() => (requireOrderAccess(orderId), startPayment(ctx(), orderId, key, !scenario.paymentUnavailable)), { mutate: true }),
-      simulatePayment: (attemptId: string, outcome: DemoPaymentOutcome) => run(() => { const a = db.payments.find(p => p.id === attemptId); if (!a) throw notFound('Pago'); requireOrderAccess(a.orderId); return simulateOutcome(ctx(), attemptId, outcome) }, { mutate: true }),
+      simulatePayment: (attemptId: string, outcome: DemoPaymentOutcome) => run(() => { const a = db.payments.find(p => p.id === attemptId); if (!a) throw notFound('Pago'); requireOrderAccess(a.orderId); const r = simulateOutcome(ctx(), attemptId, outcome); createProductionJobs(a.orderId); return r }, { mutate: true }),
       orderResult: (orderId: string) => run(() => {
         expireReservations(ctx())
         const o = requireOrderAccess(orderId)
