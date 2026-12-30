@@ -1,9 +1,11 @@
+import { DEFAULT_RULES, FONT_CHOICES, type ElementType } from '~/features/personalization/domain/personalization'
 import type { DemoDataset } from '../dataset'
 import { asset, buildProducts, defaultRoles, defaultTemplates, legalPages, page, pexels, runHistory, staffUsers, unsplash } from './builder'
 
 export function seedStudioCafe(baseTime: number): DemoDataset {
   const at = new Date(baseTime - 40 * 86_400_000).toISOString()
   const assets = [
+    asset('ast_tumbler', 'vaso-termico.jpg', pexels('14473909'), 'Vaso térmico blanco sobre troncos de madera', 'productos', at),
     asset('ast_latte_pour', 'barista-latte.jpg', unsplash('photo-1517701848373-805868efd0ac'), 'Barista sirviendo arte latte en una taza', 'banners', at),
     asset('ast_pourover', 'colado-manual.jpg', unsplash('photo-1522012188892-24beb302783d'), 'Café colado servido en una taza blanca', 'banners', at),
     asset('ast_latte_art', 'arte-latte.jpg', unsplash('photo-1507915135761-41a0a222c709'), 'Manos sirviendo leche texturizada en café', 'banners', at),
@@ -31,6 +33,8 @@ export function seedStudioCafe(baseTime: number): DemoDataset {
     { id: 'p_mug', name: 'Taza de cerámica Studio', description: 'Taza esmaltada a mano de 300 ml. Apta para lavavajillas.', categoryIds: ['cat_acc'], collectionIds: ['col_regalo'], assetIds: ['ast_mug_red', 'ast_mug_sage'], skuBase: 'MUG',
       options: [{ name: 'Color', values: ['Terracota', 'Salvia'] }], price: () => 1500, stock: c => (c.Color === 'Salvia' ? 6 : 10), featured: true,
       variantAsset: c => (c.Color === 'Salvia' ? 'ast_mug_sage' : 'ast_mug_red') },
+    { id: 'p_tumbler', name: 'Vaso térmico Studio 16 oz', description: 'Acero inoxidable de doble pared con tapa deslizante. Mantiene tu café caliente por horas. Personalízalo con grabado láser.', categoryIds: ['cat_acc'], collectionIds: ['col_regalo'], assetIds: ['ast_tumbler'], skuBase: 'TUM',
+      options: [{ name: 'Color', values: ['Negro', 'Salvia', 'Arena'] }], price: () => 1899, stock: () => 25, featured: true },
     { id: 'p_press', name: 'Prensa francesa 600 ml', description: 'Vidrio borosilicato y filtro de acero inoxidable.', categoryIds: ['cat_acc'], collectionIds: ['col_regalo'], assetIds: ['ast_cup_top'], skuBase: 'PRESS', price: () => 2800, compareAt: 3400, stock: () => 8 },
     { id: 'p_coldbrew', name: 'Cold brew concentrado 1 L', description: 'Concentrado de extracción en frío. Mantener refrigerado.', categoryIds: ['cat_ready'], assetIds: ['ast_shelf'], skuBase: 'COLD', price: () => 950, stock: () => 0, taxCategory: 'food' },
     { id: 'p_filters', name: 'Filtros de papel V60 (100 u)', description: 'Filtros cónicos blanqueados con oxígeno.', categoryIds: ['cat_acc'], assetIds: ['ast_beans_white'], skuBase: 'FILT', price: () => 600, stock: () => 3, threshold: 5 },
@@ -97,6 +101,20 @@ export function seedStudioCafe(baseTime: number): DemoDataset {
       ...legalPages('Studio Demo Café', 'privacidad@studio-demo-cafe.example', at),
     ],
     assets, templates: defaultTemplates(at), notificationLogs: [], customers: [], orders: [], payments: [],
+    personalization: {
+      rules: DEFAULT_RULES,
+      templates: [
+        { productId: 'p_mug', enabled: true, technique: 'print', shape: 'mug', fonts: FONT_CHOICES, leadTimeDays: 2, zones: [
+          { id: 'front', name: 'Frente', widthMm: 70, heightMm: 60, maxChars: 14, allowed: ['text', 'initials', 'icon', 'logo'], u0: 0.38, u1: 0.62, v0: 0.2, v1: 0.8 },
+          { id: 'back', name: 'Reverso', widthMm: 70, heightMm: 60, maxChars: 14, allowed: ['text', 'initials', 'icon'], u0: 0.88, u1: 1.12, v0: 0.2, v1: 0.8 } ] },
+        { productId: 'p_tumbler', enabled: true, technique: 'laser', shape: 'tumbler', fonts: FONT_CHOICES, leadTimeDays: 1, zones: [
+          { id: 'front', name: 'Frente', widthMm: 60, heightMm: 90, maxChars: 14, allowed: ['text', 'initials', 'icon', 'logo'], u0: 0.38, u1: 0.62, v0: 0.18, v1: 0.82 },
+          { id: 'back', name: 'Reverso', widthMm: 60, heightMm: 90, maxChars: 14, allowed: ['text', 'initials', 'icon', 'logo'], u0: 0.88, u1: 1.12, v0: 0.18, v1: 0.82 } ] },
+        ...['p_geisha', 'p_volcan', 'p_blend'].map(productId => ({ productId, enabled: true, technique: 'label' as const, shape: 'bag' as const, fonts: FONT_CHOICES, leadTimeDays: 2, zones: [
+          { id: 'label', name: 'Etiqueta frontal', widthMm: 80, heightMm: 50, maxChars: 24, allowed: ['text', 'initials', 'icon', 'logo'] as ElementType[], u0: 0.15, u1: 0.85, v0: 0.18, v1: 0.48 } ] })),
+      ],
+    },
+    designs: [], productionJobs: [], b2bQuotes: [],
     users: staffUsers('studio-demo-cafe.example', at), roles: defaultRoles(), audit: [], privacyRequests: [], redirects: [], counters: { order: 0 },
   }
   db.brandDraft = structuredClone(db.config.brand)

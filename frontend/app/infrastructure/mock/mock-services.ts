@@ -1,3 +1,4 @@
+import { designBaseUnitMinor, designSummary, PRODUCTION_NEXT, validateDesign, type B2BQuote, type Design, type DesignElement, type PersonalizationTemplate, type PriceRules, type ProductionStatus } from '~/features/personalization/domain/personalization'
 import { AppError, notFound } from '~/core/errors/app-error'
 import type { Clock, IdGenerator, KeyValueStorage } from '~/core/ports/runtime'
 import { resolveCapabilities } from '~/core/config/capabilities'
@@ -61,6 +62,12 @@ export function createMockServices(deps: MockServiceDeps) {
         seedHome.published.sections.forEach((x, i) => { if (extra.has(x.id)) for (const c of [home.published, home.draft]) c.sections.splice(Math.min(i, c.sections.length), 0, structuredClone(x)) })
         const assetIds = new Set(parsed.assets.map(a => a.id))
         parsed.assets.push(...seedFor(deps.storeId, deps.baseTime).assets.filter(a => !assetIds.has(a.id)))
+      }
+      if (!parsed.personalization) {
+        const seed = seedFor(deps.storeId, deps.baseTime)
+        Object.assign(parsed, { personalization: seed.personalization, designs: [], productionJobs: [], b2bQuotes: [] })
+        for (const p of seed.products) if (!parsed.products.some(x => x.id === p.id)) { parsed.products.push(p); parsed.inventory.push(...seed.inventory.filter(i => p.variants.some(v => v.id === i.variantId))) }
+        const ids = new Set(parsed.assets.map(a => a.id)); parsed.assets.push(...seed.assets.filter(a => !ids.has(a.id)))
       }
       if (!parsed.config.announcements) {
         const seed = seedFor(deps.storeId, deps.baseTime).config
@@ -152,6 +159,31 @@ export function createMockServices(deps: MockServiceDeps) {
     },
 
     storefront: {
+      personalization: (productId: string) => run(() => {
+        const template = db.personalization.templates.find(t => t.productId === productId && t.enabled)
+        return template ? { template, rules: db.personalization.rules } : null
+      }),
+      personalizableIds: () => run(() => db.personalization.templates.filter(t => t.enabled).map(t => t.productId)),
+      saveDesign: (input: { productId: string; variantId: string; elements: DesignElement[]; previewDataUrl?: string }) => run(() => {
+        const template = db.personalization.templates.find(t => t.productId === input.productId && t.enabled)
+        const product = publicProducts().find(p => p.id === input.productId)
+        if (!template || !product?.variants.some(v => v.id === input.variantId && v.active)) throw new AppError('VALIDATION', 'Este producto no admite personalización.')
+        const errors = validateDesign(input.elements, template)
+        if (errors.length) throw new AppError('VALIDATION', errors[0])
+        if (input.previewDataUrl && (!input.previewDataUrl.startsWith('data:image/jpeg') || input.previewDataUrl.length > 200_000)) throw new AppError('VALIDATION', 'Vista previa inválida.')
+        const design: Design = { id: deps.ids.next('dsg'), productId: input.productId, variantId: input.variantId, elements: structuredClone(input.elements), previewDataUrl: input.previewDataUrl, unitMinor: designBaseUnitMinor(input.elements, db.personalization.rules), summary: designSummary(input.elements, template), hasLogo: input.elements.some(e => e.type === 'logo'), createdAt: deps.clock.nowIso() }
+        db.designs.unshift(design)
+        const used = new Set(db.orders.flatMap(o => o.lines.map(l => l.personalization?.designId)))
+        db.designs = db.designs.filter((d, i) => i < 60 || used.has(d.id))
+        return design
+      }, { mutate: true }),
+      design: (id: string) => run(() => { const d = db.designs.find(x => x.id === id); if (!d) throw notFound('Diseño'); return d }),
+      requestB2BQuote: (input: Omit<B2BQuote, 'id' | 'status' | 'createdAt' | 'quotedUnitMinor'>) => run(() => {
+        if (!input.company.trim() || !input.contactName.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) throw new AppError('VALIDATION', 'Completa empresa, nombre y un correo válido.')
+        if (!Number.isInteger(input.quantity) || input.quantity < db.personalization.rules.artReviewFreeFrom) throw new AppError('VALIDATION', `La cotización por volumen es desde ${db.personalization.rules.artReviewFreeFrom} unidades.`)
+        const q: B2BQuote = { ...input, notes: input.notes.slice(0, 600), id: deps.ids.next('b2b'), status: 'new', createdAt: deps.clock.nowIso() }
+        db.b2bQuotes.unshift(q); return { id: q.id }
+      }, { mutate: true }),
       config: () => db.config,
       capabilities,
       publishedBrand: () => db.config.brand,
@@ -218,6 +250,11 @@ export function createMockServices(deps: MockServiceDeps) {
         const o = placeOrder(ctx(), input, key)
         if (!o.buyerToken) o.buyerToken = deps.ids.next('tok') + Math.random().toString(36).slice(2)
         rememberOwned(o.id, o.buyerToken)
+        o.lines.forEach((l, i) => {
+          if (!l.personalization || db.productionJobs.some(j => j.orderId === o.id && j.id.endsWith(`-${i}`))) return
+          const tpl = db.personalization.templates.find(t => t.productId === l.productId)
+          db.productionJobs.unshift({ id: `job-${o.id}-${i}`, orderId: o.id, orderNumber: o.orderNumber, designId: l.personalization.designId, productName: l.productName, variantLabel: l.variantLabel, quantity: l.quantity, status: l.personalization.hasLogo ? 'art_review' : 'approved', dueDate: new Date(deps.clock.now().getTime() + (tpl?.leadTimeDays ?? 2) * 86_400_000).toISOString(), updatedAt: deps.clock.nowIso() })
+        })
         return { id: o.id, orderNumber: o.orderNumber, totalMinor: o.totalMinor }
       }, { mutate: true }),
       startPayment: (orderId: string, key: string) => run(() => (requireOrderAccess(orderId), startPayment(ctx(), orderId, key, !scenario.paymentUnavailable)), { mutate: true }),
@@ -391,6 +428,31 @@ export function createMockServices(deps: MockServiceDeps) {
         get: () => run(() => ({ methods: db.shippingMethods, zones: db.shippingZones }), { perm: 'shipping.read' }),
         saveMethods: (methods: ShippingMethod[]) => run(() => { if (methods.some(m => m.feeMinor < 0 || !Number.isInteger(m.feeMinor) || !m.name.trim())) throw new AppError('VALIDATION', 'Revisa nombres y tarifas (no negativas).'); db.shippingMethods = methods; appendAudit(ctx(), 'shipping.methods_saved', `${methods.length}`) }, { perm: 'shipping.write', mutate: true }),
         saveZones: (zones: ShippingZone[]) => run(() => { if (zones.some(z => !z.name.trim() || !z.areas.length || (z.feeMinor ?? 0) < 0)) throw new AppError('VALIDATION', 'Cada zona necesita nombre, al menos un área y tarifa no negativa.'); db.shippingZones = zones; appendAudit(ctx(), 'shipping.zones_saved', `${zones.length}`) }, { perm: 'shipping.write', mutate: true }),
+      },
+      personalization: {
+        get: () => run(() => ({ ...db.personalization, products: db.products.map(p => ({ id: p.id, name: p.name })) }), { perm: 'products.read' }),
+        saveRules: (r: PriceRules) => run(() => {
+          const money = [r.textMinor, r.iconMinor, r.comboMinor, r.extraZoneMinor, r.logoMinor, r.artReviewMinor]
+          if (money.some(m => !Number.isInteger(m) || m < 0 || m > 100_000) || r.volume.some(v => v.bps < 0 || v.bps > 9000 || v.min < 2)) throw new AppError('VALIDATION', 'Revisa los montos y porcentajes.')
+          db.personalization.rules = structuredClone(r); appendAudit(ctx(), 'personalization.rules_updated', 'precios'); return db.personalization.rules
+        }, { perm: 'products.write', mutate: true }),
+        saveTemplate: (t: PersonalizationTemplate) => run(() => {
+          if (t.modelUrl && !/^(https:\/\/|blob:)/.test(t.modelUrl)) throw new AppError('VALIDATION', 'El modelo 3D debe ser una URL https o un archivo subido.')
+          if (!t.zones.length || t.zones.some(z => !z.name.trim() || z.maxChars < 1 || z.maxChars > 40)) throw new AppError('VALIDATION', 'Cada zona necesita nombre y un máximo de 1 a 40 caracteres.')
+          const i = db.personalization.templates.findIndex(x => x.productId === t.productId)
+          if (i >= 0) db.personalization.templates[i] = structuredClone(t); else db.personalization.templates.push(structuredClone(t))
+          appendAudit(ctx(), 'personalization.template_saved', t.productId); return t
+        }, { perm: 'products.write', mutate: true }),
+        jobs: (status?: string) => run(() => db.productionJobs.filter(j => !status || j.status === status).map(j => ({ ...j, design: db.designs.find(d => d.id === j.designId) })), { perm: 'orders.read' }),
+        advanceJob: (id: string, status: ProductionStatus, note?: string) => run(() => {
+          const j = db.productionJobs.find(x => x.id === id); if (!j) throw notFound('Trabajo')
+          if (!PRODUCTION_NEXT[j.status].includes(status)) throw new AppError('CONFLICT', 'Transición no permitida para este trabajo.')
+          if (status === 'rejected' && !note?.trim()) throw new AppError('VALIDATION', 'Indica el motivo del rechazo para el cliente.')
+          j.status = status; j.note = note?.trim() || j.note; j.updatedAt = deps.clock.nowIso()
+          appendAudit(ctx(), `production.${status}`, j.orderNumber); return j
+        }, { perm: 'orders.fulfill', mutate: true }),
+        quotes: () => run(() => db.b2bQuotes, { perm: 'orders.read' }),
+        updateQuote: (id: string, patch: Pick<B2BQuote, 'status' | 'quotedUnitMinor'>) => run(() => { const q = db.b2bQuotes.find(x => x.id === id); if (!q) throw notFound('Cotización'); Object.assign(q, patch); appendAudit(ctx(), 'b2b.updated', q.company); return q }, { perm: 'orders.fulfill', mutate: true }),
       },
       brand: {
         get: () => run(() => ({ draft: db.brandDraft, published: db.config.brand, publishedAt: db.brandPublishedAt, merchant: db.config.publicMerchant }), { perm: 'brand.write' }),

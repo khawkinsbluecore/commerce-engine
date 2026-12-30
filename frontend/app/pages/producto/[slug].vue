@@ -14,6 +14,8 @@ const assets = useAssets()
 const { data, error } = await useAsyncData(`${services.storeId}:product:${slug}`, () => orNull(services.storefront.product(slug)))
 if (error.value || !data.value) throw lookupError(error.value, 'Producto')
 const product = computed(() => data.value!.product)
+const { data: customIds } = await useAsyncData(`${services.storeId}:personalizable`, () => services.storefront.personalizableIds())
+const customizable = computed(() => !!customIds.value?.includes(product.value.id))
 const selected = ref<Record<string, string>>({})
 const activeVariants = computed(() => product.value.variants.filter(v => v.active))
 watchEffect(() => { if (!Object.keys(selected.value).length && product.value.options.length === 0) selected.value = {} })
@@ -76,6 +78,11 @@ useHead(() => ({
         <div class="mt-5 flex flex-wrap items-center gap-3">
           <QuantityStepper v-model="quantity" :max="Math.max(1, Math.min(20, availableQty))" testid="pdp-quantity-input" />
           <AppButton size="lg" class="flex-1" :disabled="needsSelection || availableQty < quantity || availableQty <= 0" data-testid="pdp-add-to-cart-button" data-cy="product-add-to-cart" @click="add">{{ needsSelection ? 'Elige una opción' : availableQty <= 0 ? 'Agotado' : 'Agregar al carrito' }}</AppButton>
+        </div>
+        <div v-if="customizable" class="mt-4 rounded-[20px] border border-accent/40 bg-accent/5 p-4" data-testid="pdp-personalize">
+          <p class="text-sm font-bold text-text">Hazlo tuyo: nombre, iniciales, ícono o tu logo</p>
+          <p class="mt-1 text-xs text-muted">Visualízalo en 3D antes de comprar. Personalización desde $5.00 por unidad.</p>
+          <AppButton variant="secondary" class="mt-3" :to="`/personalizar/${product.slug}${variant ? `?variante=${variant.id}` : ''}`" data-testid="pdp-personalize-button">Personalizar</AppButton>
         </div>
         <p class="mt-6 whitespace-pre-line leading-relaxed text-muted">{{ product.description }}</p>
         <ul v-if="product.highlights.length" class="mt-4 list-disc space-y-1 pl-5 text-sm text-muted"><li v-for="h in product.highlights" :key="h">{{ h }}</li></ul>

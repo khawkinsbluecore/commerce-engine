@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useStoreContext } from '#imports'
-import { LayoutDashboard, ShoppingBag, CreditCard, Users, Tag, Box, FolderTree, Layers, Boxes, FileText, Palette, Image, Search, Truck, Bell, BarChart3, ShieldCheck, UserCog, Activity, Lock } from 'lucide-vue-next'
+import { LayoutDashboard, ShoppingBag, CreditCard, Users, Tag, Box, FolderTree, Layers, Boxes, FileText, Palette, Image, Search, Truck, Bell, BarChart3, ShieldCheck, UserCog, Activity, Lock, Wand2 } from 'lucide-vue-next'
 import { can, ruleForAdminPath } from '~/features/security/domain/security'
 import { hasCapability } from '~/core/config/capabilities'
 import { useSessionStore } from '~/stores/session'
@@ -8,7 +8,7 @@ const session = useSessionStore()
 const { capabilities } = useStoreContext()
 const groups = [
   { group: 'Inicio', items: [{ label: 'Dashboard', to: '/admin', icon: LayoutDashboard }] },
-  { group: 'Ventas', items: [{ label: 'Pedidos', to: '/admin/pedidos', icon: ShoppingBag }, { label: 'Pagos', to: '/admin/pagos', icon: CreditCard }, { label: 'Clientes', to: '/admin/clientes', icon: Users }, { label: 'Promociones', to: '/admin/promociones', icon: Tag }] },
+  { group: 'Ventas', items: [{ label: 'Pedidos', to: '/admin/pedidos', icon: ShoppingBag }, { label: 'Pagos', to: '/admin/pagos', icon: CreditCard }, { label: 'Personalización', to: '/admin/personalizacion', icon: Wand2 }, { label: 'Clientes', to: '/admin/clientes', icon: Users }, { label: 'Promociones', to: '/admin/promociones', icon: Tag }] },
   { group: 'Catálogo', items: [{ label: 'Productos', to: '/admin/productos', icon: Box }, { label: 'Categorías', to: '/admin/categorias', icon: FolderTree }, { label: 'Colecciones', to: '/admin/colecciones', icon: Layers }, { label: 'Inventario', to: '/admin/inventario', icon: Boxes }] },
   { group: 'Tienda', items: [{ label: 'Contenido', to: '/admin/contenido', icon: FileText }, { label: 'Marca', to: '/admin/marca', icon: Palette }, { label: 'Medios', to: '/admin/medios', icon: Image }, { label: 'SEO', to: '/admin/seo', icon: Search }] },
   { group: 'Operaciones', items: [{ label: 'Envíos', to: '/admin/envios', icon: Truck }, { label: 'Notificaciones', to: '/admin/notificaciones', icon: Bell }] },

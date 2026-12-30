@@ -35,6 +35,7 @@ export const can = (granted: readonly Permission[] | undefined, p: Permission) =
 /** Admin route → permission (first matching prefix wins; ordered from most specific). Deny by default for unknown admin routes. */
 export const ADMIN_ROUTE_RULES: { prefix: string; permission: Permission; capability?: string }[] = [
   { prefix: '/admin/productos', permission: 'products.read' },
+  { prefix: '/admin/personalizacion', permission: 'products.read' },
   { prefix: '/admin/categorias', permission: 'products.read' },
   { prefix: '/admin/colecciones', permission: 'products.read' },
   { prefix: '/admin/contenido', permission: 'content.write' },

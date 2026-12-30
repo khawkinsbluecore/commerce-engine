@@ -1,3 +1,4 @@
+import { DEFAULT_RULES } from '~/features/personalization/domain/personalization'
 import type { DemoDataset } from '../dataset'
 import { asset, buildProducts, defaultRoles, defaultTemplates, legalPages, page, pexels, runHistory, staffUsers, unsplash } from './builder'
 
@@ -103,6 +104,7 @@ export function seedAtelierHome(baseTime: number): DemoDataset {
       { id: 'cus_ana', name: 'Ana Demo Pérez', email: 'ana.demo@example.test', phone: '+507 6000-1111', hasAccount: true, orderIds: [], addresses: [{ id: 'adr_ana1', label: 'Casa', province: 'Panamá', district: 'Panamá', corregimiento: 'Bella Vista', line1: 'Calle Ficticia 12, PH Demo, apto 4B', reference: 'Frente a la farmacia demo' }], preferences: { marketingEmail: false, orderUpdates: true }, notes: '', createdAt: at, updatedAt: at },
       { id: 'cus_luis', name: 'Luis Demo Castillo', email: 'luis.demo@example.test', hasAccount: true, orderIds: [], addresses: [], preferences: { marketingEmail: true, orderUpdates: true }, notes: '', createdAt: at, updatedAt: at },
     ],
+    personalization: { rules: DEFAULT_RULES, templates: [] }, designs: [], productionJobs: [], b2bQuotes: [],
     users: staffUsers('atelier-demo-home.example', at), roles: defaultRoles(), audit: [], privacyRequests: [], redirects: [], counters: { order: 0 },
   }
   db.brandDraft = structuredClone(db.config.brand)

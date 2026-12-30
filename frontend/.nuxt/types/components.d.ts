@@ -57,6 +57,9 @@ interface _GlobalComponents {
   CheckoutTotals: typeof import("../../app/features/checkout/components/CheckoutTotals.vue")['default']
   PrivacyRequestForm: typeof import("../../app/features/customers/components/PrivacyRequestForm.vue")['default']
   NotificationsAdmin: typeof import("../../app/features/notifications/components/NotificationsAdmin.vue")['default']
+  CartLineDesign: typeof import("../../app/features/personalization/components/CartLineDesign.vue")['default']
+  ProductViewer3D: typeof import("../../app/features/personalization/components/ProductViewer3D.vue")['default']
+  ZonePad: typeof import("../../app/features/personalization/components/ZonePad.vue")['default']
   ProductEditor: typeof import("../../app/features/products/components/ProductEditor.vue")['default']
   TaxonomyAdmin: typeof import("../../app/features/products/components/TaxonomyAdmin.vue")['default']
   PromotionEditor: typeof import("../../app/features/promotions/components/PromotionEditor.vue")['default']
@@ -204,6 +207,9 @@ interface _GlobalComponents {
   LazyCheckoutTotals: LazyComponent<typeof import("../../app/features/checkout/components/CheckoutTotals.vue")['default']>
   LazyPrivacyRequestForm: LazyComponent<typeof import("../../app/features/customers/components/PrivacyRequestForm.vue")['default']>
   LazyNotificationsAdmin: LazyComponent<typeof import("../../app/features/notifications/components/NotificationsAdmin.vue")['default']>
+  LazyCartLineDesign: LazyComponent<typeof import("../../app/features/personalization/components/CartLineDesign.vue")['default']>
+  LazyProductViewer3D: LazyComponent<typeof import("../../app/features/personalization/components/ProductViewer3D.vue")['default']>
+  LazyZonePad: LazyComponent<typeof import("../../app/features/personalization/components/ZonePad.vue")['default']>
   LazyProductEditor: LazyComponent<typeof import("../../app/features/products/components/ProductEditor.vue")['default']>
   LazyTaxonomyAdmin: LazyComponent<typeof import("../../app/features/products/components/TaxonomyAdmin.vue")['default']>
   LazyPromotionEditor: LazyComponent<typeof import("../../app/features/promotions/components/PromotionEditor.vue")['default']>

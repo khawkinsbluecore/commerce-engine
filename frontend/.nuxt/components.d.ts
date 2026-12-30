@@ -57,6 +57,9 @@ export const CartLines: typeof import("../app/features/cart/components/CartLines
 export const CheckoutTotals: typeof import("../app/features/checkout/components/CheckoutTotals.vue")['default']
 export const PrivacyRequestForm: typeof import("../app/features/customers/components/PrivacyRequestForm.vue")['default']
 export const NotificationsAdmin: typeof import("../app/features/notifications/components/NotificationsAdmin.vue")['default']
+export const CartLineDesign: typeof import("../app/features/personalization/components/CartLineDesign.vue")['default']
+export const ProductViewer3D: typeof import("../app/features/personalization/components/ProductViewer3D.vue")['default']
+export const ZonePad: typeof import("../app/features/personalization/components/ZonePad.vue")['default']
 export const ProductEditor: typeof import("../app/features/products/components/ProductEditor.vue")['default']
 export const TaxonomyAdmin: typeof import("../app/features/products/components/TaxonomyAdmin.vue")['default']
 export const PromotionEditor: typeof import("../app/features/promotions/components/PromotionEditor.vue")['default']
@@ -204,6 +207,9 @@ export const LazyCartLines: LazyComponent<typeof import("../app/features/cart/co
 export const LazyCheckoutTotals: LazyComponent<typeof import("../app/features/checkout/components/CheckoutTotals.vue")['default']>
 export const LazyPrivacyRequestForm: LazyComponent<typeof import("../app/features/customers/components/PrivacyRequestForm.vue")['default']>
 export const LazyNotificationsAdmin: LazyComponent<typeof import("../app/features/notifications/components/NotificationsAdmin.vue")['default']>
+export const LazyCartLineDesign: LazyComponent<typeof import("../app/features/personalization/components/CartLineDesign.vue")['default']>
+export const LazyProductViewer3D: LazyComponent<typeof import("../app/features/personalization/components/ProductViewer3D.vue")['default']>
+export const LazyZonePad: LazyComponent<typeof import("../app/features/personalization/components/ZonePad.vue")['default']>
 export const LazyProductEditor: LazyComponent<typeof import("../app/features/products/components/ProductEditor.vue")['default']>
 export const LazyTaxonomyAdmin: LazyComponent<typeof import("../app/features/products/components/TaxonomyAdmin.vue")['default']>
 export const LazyPromotionEditor: LazyComponent<typeof import("../app/features/promotions/components/PromotionEditor.vue")['default']>

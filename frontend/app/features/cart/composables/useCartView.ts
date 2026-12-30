@@ -1,3 +1,4 @@
+import { lineKey } from '~/features/cart/domain/cart'
 import { computed, useCommerce, useResource } from '#imports'
 import { useCartStore } from '~/stores/cart'
 import { variantLabel } from '~/features/products/domain/product'
@@ -12,14 +13,14 @@ export function useCartView() {
     const snap = res.data.value?.find(s => s.variantId === l.variantId)
     const unavailable = !snap?.product || !snap.variant
     return {
-      ...l, snap, unavailable,
+      ...l, key: lineKey(l), snap, unavailable,
       name: snap?.product?.name ?? 'Producto no disponible',
       label: snap?.variant ? variantLabel(snap.variant) : '',
       unitMinor: snap?.variant?.priceMinor ?? 0,
       available: snap?.available ?? 0,
       previousUnitMinor: l.seenPriceMinor,
       priceChanged: !unavailable && l.seenPriceMinor !== undefined && !!snap?.variant && l.seenPriceMinor !== snap.variant.priceMinor,
-      insufficient: !unavailable && (snap?.available ?? 0) < l.quantity,
+      insufficient: !unavailable && (snap?.available ?? 0) < cart.quantityOf(l.variantId),
       assetId: snap?.variant?.assetId ?? snap?.product?.assetIds[0],
       slug: snap?.product?.slug,
     }

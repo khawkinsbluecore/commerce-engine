@@ -39,6 +39,7 @@ export default defineNuxtConfig({
     '/carrito': privateRoute,
     '/inicio-sesion': privateRoute,
     '/producto/**': { ssr: false },
+    '/personalizar/**': { ssr: false },
     '/categorias/**': { ssr: false },
     '/colecciones/**': { ssr: false },
   },

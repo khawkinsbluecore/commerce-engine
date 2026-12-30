@@ -1,3 +1,4 @@
+import type { B2BQuote, Design, PersonalizationTemplate, PriceRules, ProductionJob } from '~/features/personalization/domain/personalization'
 import type { StorefrontConfig } from '~/core/config/store-config'
 import type { BrandTokens } from '~/features/branding/domain/brand'
 import type { Category, Collection, Product } from '~/features/products/domain/product'
@@ -41,6 +42,10 @@ export interface DemoDataset {
   privacyRequests: PrivacyRequest[]
   redirects: Redirect[]
   counters: { order: number }
+  personalization: { templates: PersonalizationTemplate[]; rules: PriceRules }
+  designs: Design[]
+  productionJobs: ProductionJob[]
+  b2bQuotes: B2BQuote[]
 }
 
 export const DATASET_STORAGE_PREFIX = 'cartref:demo-db:v1'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useStoreContext, useToast } from '#imports'
+import { computed, ref, useAsyncData, useCommerce, useStoreContext, useToast } from '#imports'
 import { defineProps } from 'vue'
 import { formatMoney } from '~/core/utils/money'
 import { MAX_LINE_QUANTITY } from '~/features/cart/domain/cart'
@@ -9,6 +9,9 @@ const props = defineProps<{ product: Product & { availability: Record<string, nu
 const cart = useCartStore()
 const toast = useToast()
 const { config } = useStoreContext()
+const { services } = useCommerce()
+const { data: customIds } = useAsyncData(`${services.storeId}:personalizable`, () => services.storefront.personalizableIds())
+const customizable = computed(() => !!customIds.value?.includes(props.product.id))
 const taxRate = computed(() => (config.value.taxScheme.mode === 'exclusive' ? (config.value.taxScheme.rates[props.product.taxCategory] ?? 0) / 10_000 : 0))
 const withTax = (m: number) => Math.round(m * (1 + taxRate.value))
 const SWATCH: Record<string, string> = { terracota: '#C0603A', salvia: '#9CAF88', alabastro: '#EEE9E0', arena: '#D8C3A5', negro: '#1A1A1A', blanco: '#F5F5F5', natural: '#E9E1D3', gris: '#8A8A8A', azul: '#3B5B7A', verde: '#4F6B4A', crema: '#F1E7D3', arcilla: '#B5704F' }
@@ -43,6 +46,7 @@ function quickAdd() {
     <div class="relative overflow-hidden rounded-[22px] border border-line bg-subtle">
       <ResponsiveImage :key="image" :asset-id="image" :eager="eager" ratio="aspect-square" img-class="transition-transform duration-500 group-hover:scale-[1.04]" sizes="(max-width: 640px) 50vw, 25vw" />
       <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <span v-if="customizable" class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-accent" :data-testid="`card-customizable-${product.slug}`">Personalizable</span>
         <span v-if="saving > 0" class="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold text-white">Oferta</span>
         <span v-if="total > 0 && total <= product.lowStockThreshold" class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-text">Pocas unidades</span>
         <span v-if="total <= 0" class="rounded-full bg-[#111] px-2.5 py-1 text-[11px] font-bold text-white">Agotado</span>

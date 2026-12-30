@@ -36,6 +36,8 @@ export function buildQuoteContext(ctx: FlowContext): QuoteContext {
     useZones: hasCapability(caps, 'shipping.zones'),
     now: ctx.clock.now(),
     ttlMinutes: ctx.db.config.quoteTtlMinutes,
+    designs: new Map((ctx.db.designs ?? []).map(d => [d.id, d])),
+    personalizationRules: ctx.db.personalization?.rules,
   }
 }
 
