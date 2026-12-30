@@ -25,6 +25,9 @@ const firstImage = computed(() => nav.value?.categories[0]?.coverAssetId)
     <template v-for="s in sections.filter(x => x.visible)" :key="s.id">
       <HeroCarousel v-if="s.type === 'hero'" :slides="heroSlides(s)" class="fade-up" />
 
+      <PromoSplit v-else-if="s.type === 'promoSplit'" :s="s" />
+      <TestimonialsCarousel v-else-if="s.type === 'testimonials'" :s="s" />
+      <FeatureTabs v-else-if="s.type === 'featureTabs'" :s="s" />
       <section v-else-if="s.type === 'featuredCategories'" class="cb-panel px-5 py-12 sm:px-10" :aria-label="s.heading">
         <h2 class="mb-8 text-center text-3xl font-bold lowercase text-text sm:text-5xl">{{ s.heading }}</h2>
         <div class="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:gap-6">

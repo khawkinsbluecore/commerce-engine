@@ -4,6 +4,12 @@ import { asset, buildProducts, defaultRoles, defaultTemplates, legalPages, page,
 export function seedAtelierHome(baseTime: number): DemoDataset {
   const at = new Date(baseTime - 45 * 86_400_000).toISOString()
   const assets = [
+    asset('ast_vases_white', 'jarrones-blancos.jpg', unsplash('photo-1572853566597-b83cde546912'), 'Dos jarrones blancos de cerámica sobre lino', 'banners', at),
+    asset('ast_living_bright', 'sala-luminosa.jpg', unsplash('photo-1723257132099-bf6b62b8a9e0'), 'Sala luminosa con muebles claros', 'banners', at),
+    asset('ast_living_soft', 'sala-serena.jpg', unsplash('photo-1723257131566-c331ac692297'), 'Sala serena con sofá y jarrón', 'comunidad', at),
+    asset('ast_clay_hands', 'vasija-manos.jpg', unsplash('photo-1631125915732-b98f8774f675'), 'Manos sosteniendo una vasija de barro', 'comunidad', at),
+    asset('ast_bed_linen', 'cama-lino.jpg', unsplash('photo-1762199904138-d163fe89540a'), 'Cama tendida con ropa de lino blanca', 'comunidad', at),
+    asset('ast_arch_room', 'sala-arco.jpg', unsplash('photo-1567016376408-0226e4d0c1ea'), 'Sala minimalista con arco y sofá oscuro', 'comunidad', at),
     asset('ast_vases_linen', 'jarrones-lino.jpg', unsplash('photo-1677761640321-b80251be00ca'), 'Dos jarrones de cerámica sobre tela de lino iluminada', 'banners', at),
     asset('ast_ring_vase', 'jarron-luna.jpg', unsplash('photo-1643569556871-91ec60671ed7'), 'Jarrón circular color arena', 'productos', at),
     asset('ast_ring_blue', 'jarron-luna-azul.jpg', pexels('15791100'), 'Jarrón circular blanco sobre fondo azul con hierbas secas', 'productos', at),
@@ -69,10 +75,23 @@ export function seedAtelierHome(baseTime: number): DemoDataset {
     pages: [
       page('pg_home', 'inicio', 'home', 'Inicio', [
         { type: 'hero', id: 'h1', visible: true, eyebrow: 'Colección Arena', heading: 'Objetos serenos para habitar despacio.', subheading: 'Cerámica de gres, lino lavado y luz cálida, pensados para hogares tropicales.', ctaLabel: 'Explorar la colección', ctaHref: '/colecciones/coleccion-arena', assetId: 'ast_vases_linen' },
+        { type: 'promoSplit', id: 'ps1', visible: true, eyebrow: 'Edición de temporada', heading: 'Colección Arena', subheading: 'Tres piezas. Un mismo barro.', highlight: 'Jarrón Luna, cuencos de gres y vasijas en tonos arena, cocidos a alta temperatura en lotes pequeños.', ctaLabel: 'Compra ahora', ctaHref: '/colecciones/coleccion-arena', mainAssetId: 'ast_vases_white', sideAssetId: 'ast_living_bright', accentAssetId: 'ast_ring_vase' },
         { type: 'featuredCollections', id: 'k1', visible: true, heading: 'Colecciones editoriales' },
         { type: 'productGrid', id: 'g1', visible: true, heading: 'Piezas destacadas', source: 'featured', limit: 4 },
+        { type: 'featureTabs', id: 'ft1', visible: true, tabs: [
+          { label: 'Hecho a mano', eyebrow: 'Modelado por', accent: 'artesanos', heading: 'Cerámica de gres en lotes pequeños', text: 'Cada pieza se modela y esmalta a mano, por eso ninguna es idéntica a otra. Las variaciones son parte de su carácter.', ctaLabel: 'ver cerámica', ctaHref: '/categorias/ceramica', assetId: 'ast_clay_hands', statValue: '1.200°', statLabel: 'temperatura de cocción', quote: 'El jarrón se siente sólido y el acabado mate es todavía más bonito en persona.', quoteName: 'Gabriela (reseña demo)' },
+          { label: 'Lino lavado', eyebrow: 'Tejido en', accent: 'lino 100%', heading: 'Textiles que mejoran con cada lavado', text: 'Cojines y ropa de cama en lino lavado a la piedra: frescos para el clima tropical y suaves desde el primer uso.', ctaLabel: 'ver textiles', ctaHref: '/categorias/textiles', assetId: 'ast_bed_linen', statValue: '100%', statLabel: 'lino natural', quote: 'Perfecto para el calor de Panamá, no se siente pesado.', quoteName: 'Paola (reseña demo)' },
+          { label: 'Entrega por zonas', eyebrow: 'Enviamos a', accent: 'zonas de Panamá', heading: 'Tarifas claras según tu zona', text: 'Calculamos el envío según la zona configurada: ciudad, Panamá Oeste e interior seleccionado. Verás el costo antes de pagar.', ctaLabel: 'ver catálogo', ctaHref: '/catalogo', assetId: 'ast_living_soft', statValue: '3', statLabel: 'zonas de entrega', quote: 'Me mostró el costo del envío antes de pagar, sin sorpresas.', quoteName: 'Ernesto (reseña demo)' },
+          { label: 'Cuidado de piezas', eyebrow: 'Pensado para', accent: 'durar', heading: 'Objetos para habitar despacio', text: 'Cada producto incluye recomendaciones de cuidado para que la cerámica y el lino te acompañen por años.', ctaLabel: 'lo esencial', ctaHref: '/colecciones/lo-esencial', assetId: 'ast_bowls', statValue: '5', statLabel: 'consejos de cuidado por pieza', quote: 'Las instrucciones de cuidado vienen muy claras en cada pieza.', quoteName: 'Inés (reseña demo)' },
+        ] },
         { type: 'richText', id: 't1', visible: true, heading: 'Hecho con calma', paragraphs: ['Cada pieza de esta tienda demo es ficticia, pero el motor que la sirve es real: un único código, dos identidades.'] },
         { type: 'featuredCategories', id: 'c1', visible: true, heading: 'Categorías' },
+        { type: 'testimonials', id: 'ts1', visible: true, heading: 'la confianza de nuestra comunidad', items: [
+          { name: 'Camila', rating: 5, text: 'El Jarrón Luna es el centro de mi sala. Llegó perfectamente protegido y el color arena es precioso.', assetId: 'ast_living_soft' },
+          { name: 'Martín', rating: 5, text: 'Los cuencos de gres son resistentes y se ven increíbles en la mesa. Ya pedí otro set para regalar.', assetId: 'ast_clay_hands' },
+          { name: 'Lucía', rating: 4, text: 'El lino es suave y fresco. Ideal para el clima de aquí, aunque tardé en decidir el color.', assetId: 'ast_bed_linen' },
+          { name: 'Fernando', rating: 5, text: 'Todo el catálogo tiene una estética muy cuidada. Fácil de combinar con muebles oscuros.', assetId: 'ast_arch_room' },
+        ] },
         { type: 'valueProps', id: 'v1', visible: true, items: [{ title: 'Entrega por zonas', text: 'Ciudad, Panamá Oeste e interior con tarifas claras.' }, { title: 'Envío gratis en ciudad', text: 'Desde $150 después de descuentos.' }, { title: 'Pago con Yappy', text: 'Simulado en esta demo.' }] },
       ], at, 'Cerámica, lino e iluminación para el hogar. Tienda demo.'),
       page('pg_about', 'sobre-nosotros', 'info', 'Sobre nosotros', [{ type: 'richText', id: 'a1', visible: true, heading: 'Un estudio ficticio', paragraphs: ['Atelier Demo Home demuestra el perfil E-commerce de Cartref Engine con datos sintéticos.'] }], at, 'Conoce Atelier Demo Home.'),

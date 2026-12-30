@@ -65,11 +65,14 @@ export const SeoAdmin: typeof import("../app/features/seo/components/SeoAdmin.vu
 export const ShippingAdmin: typeof import("../app/features/shipping/components/ShippingAdmin.vue")['default']
 export const CatalogFilters: typeof import("../app/features/storefront/components/CatalogFilters.vue")['default']
 export const ContentPage: typeof import("../app/features/storefront/components/ContentPage.vue")['default']
+export const FeatureTabs: typeof import("../app/features/storefront/components/FeatureTabs.vue")['default']
 export const HeroCarousel: typeof import("../app/features/storefront/components/HeroCarousel.vue")['default']
 export const IndexGrid: typeof import("../app/features/storefront/components/IndexGrid.vue")['default']
 export const ListingView: typeof import("../app/features/storefront/components/ListingView.vue")['default']
 export const ProductCard: typeof import("../app/features/storefront/components/ProductCard.vue")['default']
+export const PromoSplit: typeof import("../app/features/storefront/components/PromoSplit.vue")['default']
 export const SectionRenderer: typeof import("../app/features/storefront/components/SectionRenderer.vue")['default']
+export const TestimonialsCarousel: typeof import("../app/features/storefront/components/TestimonialsCarousel.vue")['default']
 /**
  * Displays the welcome screen used by new Nuxt projects.
  *
@@ -209,11 +212,14 @@ export const LazySeoAdmin: LazyComponent<typeof import("../app/features/seo/comp
 export const LazyShippingAdmin: LazyComponent<typeof import("../app/features/shipping/components/ShippingAdmin.vue")['default']>
 export const LazyCatalogFilters: LazyComponent<typeof import("../app/features/storefront/components/CatalogFilters.vue")['default']>
 export const LazyContentPage: LazyComponent<typeof import("../app/features/storefront/components/ContentPage.vue")['default']>
+export const LazyFeatureTabs: LazyComponent<typeof import("../app/features/storefront/components/FeatureTabs.vue")['default']>
 export const LazyHeroCarousel: LazyComponent<typeof import("../app/features/storefront/components/HeroCarousel.vue")['default']>
 export const LazyIndexGrid: LazyComponent<typeof import("../app/features/storefront/components/IndexGrid.vue")['default']>
 export const LazyListingView: LazyComponent<typeof import("../app/features/storefront/components/ListingView.vue")['default']>
 export const LazyProductCard: LazyComponent<typeof import("../app/features/storefront/components/ProductCard.vue")['default']>
+export const LazyPromoSplit: LazyComponent<typeof import("../app/features/storefront/components/PromoSplit.vue")['default']>
 export const LazySectionRenderer: LazyComponent<typeof import("../app/features/storefront/components/SectionRenderer.vue")['default']>
+export const LazyTestimonialsCarousel: LazyComponent<typeof import("../app/features/storefront/components/TestimonialsCarousel.vue")['default']>
 /**
  * Lazy-loaded version of `<NuxtWelcome>`.
  *

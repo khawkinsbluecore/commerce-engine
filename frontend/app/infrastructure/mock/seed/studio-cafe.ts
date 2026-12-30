@@ -4,6 +4,13 @@ import { asset, buildProducts, defaultRoles, defaultTemplates, legalPages, page,
 export function seedStudioCafe(baseTime: number): DemoDataset {
   const at = new Date(baseTime - 40 * 86_400_000).toISOString()
   const assets = [
+    asset('ast_latte_pour', 'barista-latte.jpg', unsplash('photo-1517701848373-805868efd0ac'), 'Barista sirviendo arte latte en una taza', 'banners', at),
+    asset('ast_pourover', 'colado-manual.jpg', unsplash('photo-1522012188892-24beb302783d'), 'Café colado servido en una taza blanca', 'banners', at),
+    asset('ast_latte_art', 'arte-latte.jpg', unsplash('photo-1507915135761-41a0a222c709'), 'Manos sirviendo leche texturizada en café', 'banners', at),
+    asset('ast_barista_cup', 'taza-barista.jpg', unsplash('photo-1579265898841-79c7890d69cf'), 'Barista sosteniendo una taza de cappuccino', 'comunidad', at),
+    asset('ast_client_wall', 'cliente-cafe.jpg', unsplash('photo-1536914464651-b89b0d212872'), 'Persona tomando café junto a una pared', 'comunidad', at),
+    asset('ast_client_cup', 'cliente-taza.jpg', unsplash('photo-1663703032680-2b67ee67d63a'), 'Persona sosteniendo una taza de café', 'comunidad', at),
+    asset('ast_chemex', 'chemex.jpg', unsplash('photo-1442512595331-e89e73853f31'), 'Preparación de café en filtro de vidrio', 'comunidad', at),
     asset('ast_beans', 'granos-tostados.jpg', unsplash('photo-1675306408031-a9aad9f23308'), 'Granos de café tostado de cerca', 'productos', at),
     asset('ast_beans_white', 'granos-fondo-blanco.jpg', unsplash('photo-1587049016823-69ef9d68bd44'), 'Granos de café sobre fondo blanco', 'productos', at),
     asset('ast_sack', 'saco-cafe.jpg', unsplash('photo-1524350876685-274059332603'), 'Saco de yute lleno de café tostado', 'banners', at),
@@ -67,8 +74,21 @@ export function seedStudioCafe(baseTime: number): DemoDataset {
     pages: [
       page('pg_home', 'inicio', 'home', 'Inicio', [
         { type: 'hero', id: 'h1', visible: true, eyebrow: 'Tueste de esta semana', heading: 'Café de Panamá, tostado en pequeño lote.', subheading: 'Orígenes de altura, molienda a tu gusto y retiro en Obarrio o delivery local.', ctaLabel: 'Ordenar ahora', ctaHref: '/catalogo', assetId: 'ast_sack' },
+        { type: 'promoSplit', id: 'ps1', visible: true, eyebrow: 'Edición limitada', heading: 'Edición Geisha', subheading: 'Un lote. Tres moliendas.', highlight: 'Café Boquete Geisha de proceso lavado, con notas a jazmín y bergamota. Tostado cada semana en cantidades pequeñas.', ctaLabel: 'Compra ahora', ctaHref: '/producto/cafe-boquete-geisha', mainAssetId: 'ast_latte_pour', sideAssetId: 'ast_beans', accentAssetId: 'ast_pourover' },
         { type: 'productGrid', id: 'g1', visible: true, heading: 'Favoritos de la casa', source: 'featured', limit: 4 },
         { type: 'featuredCategories', id: 'c1', visible: true, heading: 'Explora por categoría' },
+        { type: 'featureTabs', id: 'ft1', visible: true, tabs: [
+          { label: 'Tueste semanal', eyebrow: 'Tostado en', accent: 'Obarrio', heading: 'Café fresco cada semana', text: 'Tostamos en lotes pequeños para que recibas el café en su mejor punto. Cada bolsa indica la fecha de tueste.', ctaLabel: 'ver cafés', ctaHref: '/categorias/cafe-en-grano', assetId: 'ast_pourover', statValue: '≤ 7', statLabel: 'días desde el tueste (objetivo)', quote: 'Se nota la diferencia cuando el café es reciente. El aroma al abrir la bolsa es otra cosa.', quoteName: 'Mariela (reseña demo)' },
+          { label: 'Molienda a tu gusto', eyebrow: 'Preparado para', accent: 'tu método', heading: 'Grano entero, espresso o filtro', text: 'Elige la molienda al comprar y prepara en casa como en la barra: prensa, V60, moka o espresso.', ctaLabel: 'elegir molienda', ctaHref: '/producto/cafe-boquete-geisha', assetId: 'ast_latte_art', statValue: '3', statLabel: 'moliendas disponibles', quote: 'Pedí molienda para filtro y quedó perfecta para mi V60.', quoteName: 'Daniel (reseña demo)' },
+          { label: 'Retiro o delivery', eyebrow: 'Listo en', accent: 'Ciudad de Panamá', heading: 'Retira en el local o recíbelo en casa', text: 'Retiro sin costo en Obarrio o delivery local con tarifa fija dentro de la provincia de Panamá.', ctaLabel: 'ver catálogo', ctaHref: '/catalogo', assetId: 'ast_sack', statValue: '$0', statLabel: 'costo de retiro en tienda', quote: 'Lo pedí en la mañana y lo retiré en la tarde camino a casa.', quoteName: 'Sofía (reseña demo)' },
+          { label: 'Paga con Yappy', eyebrow: 'Pagos con', accent: 'Yappy', heading: 'Paga en segundos desde tu celular', text: 'Confirmas tu pedido y pagas con Yappy. En esta tienda demo el pago es simulado y no se cobra dinero real.', ctaLabel: 'empezar a comprar', ctaHref: '/catalogo', assetId: 'ast_beans_pile', statValue: '1', statLabel: 'paso para pagar', quote: 'Súper rápido, sin tener que escribir datos de tarjeta.', quoteName: 'Luis (reseña demo)' },
+        ] },
+        { type: 'testimonials', id: 'ts1', visible: true, heading: 'la confianza de nuestra comunidad', items: [
+          { name: 'Andrea', rating: 5, text: 'El Geisha tiene un aroma floral increíble. Lo preparo en V60 cada mañana y no he vuelto a comprar café de supermercado.', assetId: 'ast_client_wall' },
+          { name: 'Ricardo', rating: 5, text: 'La taza Terracota es preciosa y mantiene el café caliente. Llegó muy bien empacada.', assetId: 'ast_barista_cup' },
+          { name: 'Valeria', rating: 4, text: 'Me encanta poder retirar en Obarrio. El blend para espresso salió con muy buena crema.', assetId: 'ast_client_cup' },
+          { name: 'Jorge', rating: 5, text: 'Pedí molienda para filtro y quedó perfecta. Se nota que el tueste es reciente.', assetId: 'ast_chemex' },
+        ] },
         { type: 'valueProps', id: 'v1', visible: true, items: [{ title: 'Retiro sin costo', text: 'Listo en pocas horas en nuestro local.' }, { title: 'Delivery local', text: 'Tarifa fija en la provincia de Panamá.' }, { title: 'Pago con Yappy', text: 'En esta demo el pago es simulado.' }] },
         { type: 'featuredCollections', id: 'k1', visible: true, heading: 'Colecciones' },
       ], at, 'Café de especialidad panameño tostado semanalmente. Tienda demo.'),

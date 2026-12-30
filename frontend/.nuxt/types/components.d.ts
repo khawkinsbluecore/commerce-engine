@@ -65,11 +65,14 @@ interface _GlobalComponents {
   ShippingAdmin: typeof import("../../app/features/shipping/components/ShippingAdmin.vue")['default']
   CatalogFilters: typeof import("../../app/features/storefront/components/CatalogFilters.vue")['default']
   ContentPage: typeof import("../../app/features/storefront/components/ContentPage.vue")['default']
+  FeatureTabs: typeof import("../../app/features/storefront/components/FeatureTabs.vue")['default']
   HeroCarousel: typeof import("../../app/features/storefront/components/HeroCarousel.vue")['default']
   IndexGrid: typeof import("../../app/features/storefront/components/IndexGrid.vue")['default']
   ListingView: typeof import("../../app/features/storefront/components/ListingView.vue")['default']
   ProductCard: typeof import("../../app/features/storefront/components/ProductCard.vue")['default']
+  PromoSplit: typeof import("../../app/features/storefront/components/PromoSplit.vue")['default']
   SectionRenderer: typeof import("../../app/features/storefront/components/SectionRenderer.vue")['default']
+  TestimonialsCarousel: typeof import("../../app/features/storefront/components/TestimonialsCarousel.vue")['default']
   /**
    * Displays the welcome screen used by new Nuxt projects.
    *
@@ -209,11 +212,14 @@ interface _GlobalComponents {
   LazyShippingAdmin: LazyComponent<typeof import("../../app/features/shipping/components/ShippingAdmin.vue")['default']>
   LazyCatalogFilters: LazyComponent<typeof import("../../app/features/storefront/components/CatalogFilters.vue")['default']>
   LazyContentPage: LazyComponent<typeof import("../../app/features/storefront/components/ContentPage.vue")['default']>
+  LazyFeatureTabs: LazyComponent<typeof import("../../app/features/storefront/components/FeatureTabs.vue")['default']>
   LazyHeroCarousel: LazyComponent<typeof import("../../app/features/storefront/components/HeroCarousel.vue")['default']>
   LazyIndexGrid: LazyComponent<typeof import("../../app/features/storefront/components/IndexGrid.vue")['default']>
   LazyListingView: LazyComponent<typeof import("../../app/features/storefront/components/ListingView.vue")['default']>
   LazyProductCard: LazyComponent<typeof import("../../app/features/storefront/components/ProductCard.vue")['default']>
+  LazyPromoSplit: LazyComponent<typeof import("../../app/features/storefront/components/PromoSplit.vue")['default']>
   LazySectionRenderer: LazyComponent<typeof import("../../app/features/storefront/components/SectionRenderer.vue")['default']>
+  LazyTestimonialsCarousel: LazyComponent<typeof import("../../app/features/storefront/components/TestimonialsCarousel.vue")['default']>
   /**
    * Lazy-loaded version of `<NuxtWelcome>`.
    *

@@ -13,7 +13,7 @@ import { promotionSchema, type Promotion } from '~/features/promotions/domain/pr
 import type { ShippingMethod, ShippingZone } from '~/features/shipping/domain/shipping'
 import { brandTokensSchema, checkContrast, type BrandTokens } from '~/features/branding/domain/brand'
 import type { PageContent } from '~/features/storefront/domain/content'
-import { isSafeCta } from '~/features/storefront/domain/content'
+import { isSafeCta, sectionCtas } from '~/features/storefront/domain/content'
 import { validateFile, type Asset } from '~/features/media/domain/media'
 import { validateTemplate, type NotificationTemplate } from '~/features/notifications/domain/notification'
 import { aggregate, type DateRange } from '~/features/analytics/domain/analytics'
@@ -54,6 +54,14 @@ export function createMockServices(deps: MockServiceDeps) {
       const parsed = JSON.parse(raw) as DemoDataset
       if (parsed.schemaVersion !== 1 || parsed.config?.storeId !== deps.storeId) return null
       parsed.assets = parsed.assets.filter(a => a.status !== 'temporary')
+      const seedHome = seedFor(deps.storeId, deps.baseTime).pages.find(p => p.kind === 'home')
+      const home = parsed.pages.find(p => p.kind === 'home')
+      if (seedHome && home && !home.published.sections.some(x => x.type === 'testimonials')) {
+        const extra = new Set(seedHome.published.sections.filter(x => ['promoSplit', 'testimonials', 'featureTabs'].includes(x.type)).map(x => x.id))
+        seedHome.published.sections.forEach((x, i) => { if (extra.has(x.id)) for (const c of [home.published, home.draft]) c.sections.splice(Math.min(i, c.sections.length), 0, structuredClone(x)) })
+        const assetIds = new Set(parsed.assets.map(a => a.id))
+        parsed.assets.push(...seedFor(deps.storeId, deps.baseTime).assets.filter(a => !assetIds.has(a.id)))
+      }
       if (!parsed.config.announcements) {
         const seed = seedFor(deps.storeId, deps.baseTime).config
         parsed.config.brand = { ...seed.brand, logoText: parsed.config.brand.logoText, logoAssetId: parsed.config.brand.logoAssetId }
@@ -324,7 +332,7 @@ export function createMockServices(deps: MockServiceDeps) {
         saveDraft: (id: string, draft: PageContent) => run(() => {
           const p = db.pages.find(x => x.id === id); if (!p) throw notFound('Página')
           if (!draft.title.trim()) throw new AppError('VALIDATION', undefined, { title: 'Título obligatorio' })
-          if (draft.sections.some(s => s.type === 'hero' && !isSafeCta(s.ctaHref))) throw new AppError('VALIDATION', 'Los enlaces de botones deben ser rutas internas (empiezan con /).')
+          if (draft.sections.some(s => sectionCtas(s).some(h => !isSafeCta(h)))) throw new AppError('VALIDATION', 'Los enlaces de botones deben ser rutas internas (empiezan con /).')
           p.draft = draft; p.hasUnpublishedChanges = true; p.updatedAt = deps.clock.nowIso(); return p
         }, { perm: 'content.write', mutate: true }),
         publish: (id: string) => run(() => { const p = db.pages.find(x => x.id === id); if (!p) throw notFound('Página'); p.published = structuredClone(p.draft); p.hasUnpublishedChanges = false; p.publishedAt = deps.clock.nowIso(); appendAudit(ctx(), 'page.published', p.slug); return p }, { perm: 'content.write', mutate: true }),
