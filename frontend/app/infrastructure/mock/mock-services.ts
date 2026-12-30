@@ -389,7 +389,16 @@ export function createMockServices(deps: MockServiceDeps) {
         saveDraft: (t: BrandTokens) => run(() => { const parsed = brandTokensSchema.safeParse(t); if (!parsed.success) throw new AppError('VALIDATION', parsed.error.issues[0]?.message); db.brandDraft = parsed.data; return parsed.data }, { perm: 'brand.write', mutate: true }),
         publish: () => run(() => { const failing = checkContrast(db.brandDraft.colors).filter(c => !c.ok); if (failing.length) throw new AppError('VALIDATION', `No se puede publicar: contraste insuficiente en ${failing.map(f => f.label).join(', ')}.`); db.config.brand = structuredClone(db.brandDraft); db.brandPublishedAt = deps.clock.nowIso(); appendAudit(ctx(), 'brand.published', db.config.storeId) }, { perm: 'brand.write', mutate: true }),
         resetDraft: () => run(() => { db.brandDraft = structuredClone(db.config.brand) }, { perm: 'brand.write', mutate: true }),
-        saveMerchant: (m: DemoDataset['config']['publicMerchant']) => run(() => { if (!m.legalName.trim() || !m.address.trim() || !m.email.includes('@')) throw new AppError('VALIDATION', 'Razón social, dirección y correo son obligatorios.'); db.config.publicMerchant = m; appendAudit(ctx(), 'merchant.updated', db.config.storeId) }, { perm: 'brand.write', mutate: true }),
+        saveWhatsapp: (w: { enabled: boolean; number: string; greeting: string }) => run(() => {
+          const number = w.number.trim(); const greeting = w.greeting.trim()
+          if (w.enabled && !/^\+?507[\s-]?\d{4}[\s-]?\d{4}$/.test(number)) throw new AppError('VALIDATION', 'Escribe un número de Panamá con código 507, por ejemplo +507 6000-0001.')
+          if (greeting.length > 200) throw new AppError('VALIDATION', 'El saludo admite hasta 200 caracteres.')
+          if (/https?:|www\.|<|>/i.test(greeting)) throw new AppError('VALIDATION', 'El saludo no puede incluir enlaces ni etiquetas.')
+          Object.assign(db.config.publicMerchant, { whatsapp: number || undefined, whatsappEnabled: w.enabled, whatsappGreeting: greeting || undefined })
+          appendAudit(ctx(), 'merchant.whatsapp_updated', w.enabled ? 'activado' : 'desactivado')
+          return db.config.publicMerchant
+        }, { perm: 'brand.write', mutate: true }),
+        saveMerchant: (m: DemoDataset['config']['publicMerchant']) => run(() => { if (!m.legalName.trim() || !m.address.trim() || !m.email.includes('@')) throw new AppError('VALIDATION', 'Razón social, dirección y correo son obligatorios.'); const cur = db.config.publicMerchant; db.config.publicMerchant = { ...m, whatsapp: cur.whatsapp, whatsappEnabled: cur.whatsappEnabled, whatsappGreeting: cur.whatsappGreeting }; appendAudit(ctx(), 'merchant.updated', db.config.storeId) }, { perm: 'brand.write', mutate: true }),
       },
       media: {
         list: () => run(() => db.assets.map(a => ({ ...a, references: referencesOf(a.id) })), { perm: 'media.write' }),

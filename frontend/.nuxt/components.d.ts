@@ -50,6 +50,7 @@ export const SelectField: typeof import("../app/components/ui/SelectField.vue")[
 export const StatusBadge: typeof import("../app/components/ui/StatusBadge.vue")['default']
 export const TextField: typeof import("../app/components/ui/TextField.vue")['default']
 export const BrandAdmin: typeof import("../app/features/branding/components/BrandAdmin.vue")['default']
+export const WhatsAppSettings: typeof import("../app/features/branding/components/WhatsAppSettings.vue")['default']
 export const CartDrawer: typeof import("../app/features/cart/components/CartDrawer.vue")['default']
 export const CartEstimate: typeof import("../app/features/cart/components/CartEstimate.vue")['default']
 export const CartLines: typeof import("../app/features/cart/components/CartLines.vue")['default']
@@ -62,6 +63,7 @@ export const PromotionEditor: typeof import("../app/features/promotions/componen
 export const SecurityAdmin: typeof import("../app/features/security/components/SecurityAdmin.vue")['default']
 export const SeoAdmin: typeof import("../app/features/seo/components/SeoAdmin.vue")['default']
 export const ShippingAdmin: typeof import("../app/features/shipping/components/ShippingAdmin.vue")['default']
+export const CatalogFilters: typeof import("../app/features/storefront/components/CatalogFilters.vue")['default']
 export const ContentPage: typeof import("../app/features/storefront/components/ContentPage.vue")['default']
 export const HeroCarousel: typeof import("../app/features/storefront/components/HeroCarousel.vue")['default']
 export const IndexGrid: typeof import("../app/features/storefront/components/IndexGrid.vue")['default']
@@ -192,6 +194,7 @@ export const LazySelectField: LazyComponent<typeof import("../app/components/ui/
 export const LazyStatusBadge: LazyComponent<typeof import("../app/components/ui/StatusBadge.vue")['default']>
 export const LazyTextField: LazyComponent<typeof import("../app/components/ui/TextField.vue")['default']>
 export const LazyBrandAdmin: LazyComponent<typeof import("../app/features/branding/components/BrandAdmin.vue")['default']>
+export const LazyWhatsAppSettings: LazyComponent<typeof import("../app/features/branding/components/WhatsAppSettings.vue")['default']>
 export const LazyCartDrawer: LazyComponent<typeof import("../app/features/cart/components/CartDrawer.vue")['default']>
 export const LazyCartEstimate: LazyComponent<typeof import("../app/features/cart/components/CartEstimate.vue")['default']>
 export const LazyCartLines: LazyComponent<typeof import("../app/features/cart/components/CartLines.vue")['default']>
@@ -204,6 +207,7 @@ export const LazyPromotionEditor: LazyComponent<typeof import("../app/features/p
 export const LazySecurityAdmin: LazyComponent<typeof import("../app/features/security/components/SecurityAdmin.vue")['default']>
 export const LazySeoAdmin: LazyComponent<typeof import("../app/features/seo/components/SeoAdmin.vue")['default']>
 export const LazyShippingAdmin: LazyComponent<typeof import("../app/features/shipping/components/ShippingAdmin.vue")['default']>
+export const LazyCatalogFilters: LazyComponent<typeof import("../app/features/storefront/components/CatalogFilters.vue")['default']>
 export const LazyContentPage: LazyComponent<typeof import("../app/features/storefront/components/ContentPage.vue")['default']>
 export const LazyHeroCarousel: LazyComponent<typeof import("../app/features/storefront/components/HeroCarousel.vue")['default']>
 export const LazyIndexGrid: LazyComponent<typeof import("../app/features/storefront/components/IndexGrid.vue")['default']>

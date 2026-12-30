@@ -10,6 +10,8 @@ export interface PublicMerchantInfo {
   email: string
   phone: string
   whatsapp?: string
+  whatsappEnabled?: boolean
+  whatsappGreeting?: string
   operationNoticeStatus: 'pendiente' | 'en_revision' | 'registrado_demo'
   privacyContact: string
 }

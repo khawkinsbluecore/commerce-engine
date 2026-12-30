@@ -5,5 +5,5 @@ useSeoMeta({ title: 'Marca' })
 </script>
 
 <template>
-  <BrandAdmin />
+  <div><BrandAdmin /><WhatsAppSettings /></div>
 </template>

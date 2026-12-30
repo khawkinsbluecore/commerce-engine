@@ -2,8 +2,10 @@
 import { computed, useStoreContext } from '#imports'
 const { config } = useStoreContext()
 const href = computed(() => {
-  const digits = config.value.publicMerchant.whatsapp?.replace(/\D/g, '')
-  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(`Hola ${config.value.name}, tengo una consulta.`)}` : null
+  const m = config.value.publicMerchant
+  const digits = m.whatsapp?.replace(/\D/g, '')
+  if (!digits || m.whatsappEnabled === false) return null
+  return `https://wa.me/${digits}?text=${encodeURIComponent(m.whatsappGreeting || `Hola ${config.value.name}, tengo una consulta.`)}`
 })
 </script>
 
